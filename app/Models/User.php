@@ -64,4 +64,11 @@ class User extends Authenticatable implements FilamentUser, HasName
             'deleted_at' => 'datetime',
         ];
     }
+    /**
+     * Get the student profile associated with the user.
+     */
+    public function studentProfile()
+    {
+        return $this->hasOne(StudentProfile::class);
+    }
 }

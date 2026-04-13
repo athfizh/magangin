@@ -1,73 +1,60 @@
-{{--
-| resources/views/profile.blade.php
-| Halaman profil mahasiswa — desain mirip Dribbble
-| Route: GET /profile (middleware: auth, role:student)
---}}
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.main')
+@section('title', 'MAGANGIN - Sistem Informasi Manajemen Magang')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Profil Saya — MAGANGIN">
-    <title>Profil Saya — MAGANGIN</title>
+@push('styles')
+    <!-- Styles handled by Vite Tailwind -->
+@endpush
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-
-    <link rel="stylesheet" href="{{ asset("css/profile.css") }}">
-</head>
-
-<body>
-
+@section('content')
     @php
         /** @var \App\Models\User $user */
         $user = auth()->user();
+        $profile = $user->studentProfile;
         $initial = strtoupper(substr($user->username, 0, 2));
         $active = $user->is_active;
     @endphp
 
-    {{-- Navbar --}}
-    @include('components.navbar')
-
     {{-- ══════════════════════
     PROFILE HERO
     ══════════════════════ --}}
-    <section class="profile-hero">
-        <div class="hero-inner">
+    <section class="bg-gray-50 border-b border-gray-200 py-10 px-6">
+        <div class="max-w-[900px] mx-auto flex flex-col sm:flex-row items-center sm:items-start gap-6">
 
             {{-- Avatar --}}
-            <div class="avatar-wrap">
-                <div class="avatar">{{ $initial }}</div>
+            <div class="relative shrink-0">
+                <div class="w-24 h-24 rounded-full bg-blue-100 border-4 border-white shadow-sm flex items-center justify-center text-3xl font-black text-blue-600 tracking-tighter overflow-hidden">
+                    @if($profile && $profile->photo_path)
+                        <img src="{{ Storage::url($profile->photo_path) }}" alt="Avatar" class="w-full h-full object-cover">
+                    @else
+                        {{ $initial }}
+                    @endif
+                </div>
                 @if($active)
-                    <div class="avatar-status-dot"></div>
+                    <div class="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-[3px] border-white rounded-full"></div>
                 @endif
             </div>
 
-            <div class="profile-info">
+            <div class="flex-1 text-center sm:text-left">
                 {{-- Nama & meta --}}
-                <div class="profile-name">{{ $user->username }}</div>
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">{{ $profile->full_name ?? $user->username }}</h1>
 
-                <div class="profile-meta">
-                    <span>Semester 5</span>
-                    <span class="profile-meta-sep"></span>
-                    <span>D-IV Teknik Informatika</span>
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-sm text-gray-500 font-medium mb-6">
+                    <span>Semester {{ $profile->semester ?? '-' }}</span>
+                    <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                    <span>{{ $profile->program_studi ?? 'Program Studi -' }}</span>
                 </div>
 
                 {{-- Actions --}}
-                <div class="profile-actions">
-                    <button class="btn btn-primary">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                    <button class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-semibold text-sm rounded-lg hover:bg-blue-700 transition-colors shadow-sm" onclick="window.location.href='{{ route('profile.edit') }}'">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                         </svg>
                         Edit Profil
                     </button>
-                    <button class="btn btn-outline">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-gray-700 border border-gray-300 font-semibold text-sm rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="1" />
                             <circle cx="19" cy="12" r="1" />
                             <circle cx="5" cy="12" r="1" />
@@ -77,145 +64,153 @@
                 </div>
             </div>
 
-
-
-            {{-- Stats strip --}}
-            <!-- <div class="stats-strip">
-                <div class="stat-item">
-                    <div class="stat-num">0</div>
-                    <div class="stat-label">Laporan</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-num">0</div>
-                    <div class="stat-label">Hari Magang</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-num">—</div>
-                    <div class="stat-label">Nilai</div>
-                </div>
-            </div> -->
-
         </div>
     </section>
 
     {{-- ══════════════════════
     TABS
     ══════════════════════ --}}
-    <div class="tabs-bar">
-        <a href="{{ route('profile') }}" class="tab active">Ringkasan</a>
-        <a href="#" class="tab">Laporan Magang</a>
-        <a href="#" class="tab">Jadwal</a>
-        <a href="#" class="tab">Notifikasi</a>
+    <div class="border-b border-gray-200 bg-white">
+        <div class="max-w-[900px] mx-auto px-6 flex items-center overflow-x-auto no-scrollbar gap-8">
+            <a href="{{ route('profile.show') }}" class="py-4 text-sm font-semibold text-blue-600 border-b-2 border-blue-600 whitespace-nowrap">Ringkasan</a>
+            <a href="#" class="py-4 text-sm font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap">Laporan Magang</a>
+            <a href="#" class="py-4 text-sm font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap">Jadwal</a>
+            <a href="#" class="py-4 text-sm font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap">Notifikasi</a>
+        </div>
     </div>
 
     {{-- ══════════════════════
     CONTENT
     ══════════════════════ --}}
-    <div class="content-area">
+    <div class="max-w-[900px] mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-[1fr_300px] gap-8">
 
         {{-- Kolom kiri --}}
-        <div>
-            {{-- Informasi Akun --}}
-            <div class="card">
-                <div class="card-heading">Informasi Akun</div>
-
-                <div class="info-row">
-                    <span class="info-key">Username</span>
-                    <span class="info-val">{{ $user->username }}</span>
+        <div class="flex flex-col gap-6">
+            {{-- Informasi Profil --}}
+            <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+                    <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">Informasi Pribadi & Akademik</div>
                 </div>
 
-                <div class="info-row">
-                    <span class="info-key">Role</span>
-                    <span class="badge badge-blue">Mahasiswa</span>
+                <div class="flex flex-col sm:flex-row py-3 border-b border-gray-50 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                    <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">Nama Lengkap</span>
+                    <span class="flex-1 text-sm font-bold text-gray-900">{{ $profile->full_name ?? '-' }}</span>
                 </div>
+                <div class="flex flex-col sm:flex-row py-3 border-b border-gray-50 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                    <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">NIM</span>
+                    <span class="flex-1 text-sm font-bold text-gray-900">{{ $profile->nim ?? '-' }}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row py-3 border-b border-gray-50 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                    <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">Email Utama</span>
+                    <span class="flex-1 text-sm font-bold text-gray-900">{{ $profile->email ?? '-' }}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row py-3 border-b border-gray-50 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                    <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">No. WhatsApp</span>
+                    <span class="flex-1 text-sm font-bold text-gray-900">{{ $profile->no_hp ?? '-' }}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row py-3 border-b border-gray-50 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                    <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">Program Studi</span>
+                    <span class="flex-1 text-sm font-bold text-gray-900">{{ $profile->program_studi ?? '-' }}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row py-3 border-b border-gray-50 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                    <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">Kelas & Tahun Ajaran</span>
+                    <span class="flex-1 text-sm font-bold text-gray-900">{{ $profile->kelas ?? '-' }} &mdash; {{ $profile->tahun_ajaran ?? '-' }}</span>
+                </div>
+            </div>
 
-                <div class="info-row">
-                    <span class="info-key">Status Akun</span>
-                    @if($active)
-                        <span class="badge badge-green">Aktif</span>
+            {{-- Dokumen Pendukung --}}
+            <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6 pb-4 border-b border-gray-100">Dokumen Pendukung</div>
+
+                <div class="flex flex-col sm:flex-row py-3 border-b border-gray-50 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                    <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">CV ATS Terbaru</span>
+                    <span class="flex-1 text-sm font-bold text-gray-900">
+                        @if($profile && $profile->cv_path)
+                            <a href="{{ Storage::url($profile->cv_path) }}" target="_blank" class="text-blue-600 hover:underline inline-flex items-center gap-1.5"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg> Lihat Berkas</a>
+                        @else
+                            <span class="italic text-gray-400 font-normal">Belum diunggah</span>
+                        @endif
+                    </span>
+                </div>
+                <div class="flex flex-col sm:flex-row py-3 border-b border-gray-50 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                    <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">KHS Semester Lalu</span>
+                    <span class="flex-1 text-sm font-bold text-gray-900">
+                        @if($profile && $profile->khs_path)
+                            <a href="{{ Storage::url($profile->khs_path) }}" target="_blank" class="text-blue-600 hover:underline inline-flex items-center gap-1.5"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg> Lihat Berkas</a>
+                        @else
+                            <span class="italic text-gray-400 font-normal">Belum diunggah</span>
+                        @endif
+                    </span>
+                </div>
+            </div>
+
+            {{-- Keahlian --}}
+            <!-- <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6 pb-4 border-b border-gray-100">Keahlian (Skills)</div>
+                <div class="flex flex-wrap gap-2">
+                    @php
+                        $skillsList = $profile->skills ?? [];
+                        if (is_string($skillsList)) {
+                            $skillsList = json_decode($skillsList, true) ?? [];
+                        }
+                    @endphp
+                    @if(is_array($skillsList) && count($skillsList) > 0)
+                        @foreach($skillsList as $skill)
+                            <span class="px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg border border-blue-100">{{ $skill }}</span>
+                        @endforeach
                     @else
-                        <span class="badge badge-red">Nonaktif</span>
+                        <span class="text-sm text-gray-400 italic">Belum ada skill yang ditambahkan.</span>
                     @endif
                 </div>
-
-                <div class="info-row">
-                    <span class="info-key">Bergabung sejak</span>
-                    <span class="info-val">
-                        {{ $user->created_at?->translatedFormat('d F Y') ?? '-' }}
-                    </span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-key">Terakhir diperbarui</span>
-                    <span class="info-val">
-                        {{ $user->updated_at?->translatedFormat('d F Y') ?? '-' }}
-                    </span>
-                </div>
-            </div>
-
-            {{-- Aktivitas Terkini --}}
-            <div class="card">
-                <div class="card-heading">Aktivitas Terkini</div>
-                <div class="empty-state">
-                    <div class="empty-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                            <polyline points="14 2 14 8 20 8" />
-                            <line x1="16" y1="13" x2="8" y2="13" />
-                            <line x1="16" y1="17" x2="8" y2="17" />
-                            <polyline points="10 9 9 9 8 9" />
-                        </svg>
-                    </div>
-                    <div class="empty-text">Belum ada aktivitas</div>
-                    <div class="empty-sub">Laporan dan logbook kamu akan muncul di sini</div>
-                </div>
-            </div>
+            </div> -->
         </div>
 
         {{-- Kolom kanan (sidebar) --}}
-        <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="flex flex-col gap-5">
 
             {{-- Status Magang --}}
-            <div class="card">
-                <div class="card-heading">Status Magang</div>
-                <div class="sidebar-item">
-                    <span class="sidebar-item-label">Periode berjalan</span>
-                    <span class="sidebar-item-val muted">Belum Mulai</span>
+            <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4 pb-3 border-b border-gray-100">Status Magang</div>
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full bg-gray-300"></div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-xs font-medium text-gray-500 mb-0.5">Periode berjalan</div>
+                        <div class="text-sm font-bold text-gray-400 truncate">Belum Mulai</div>
+                    </div>
                 </div>
             </div>
 
             {{-- Dosen Pembimbing --}}
-            <div class="card">
-                <div class="card-heading">Dosen Pembimbing</div>
-                <div class="sidebar-item">
+            <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4 pb-3 border-b border-gray-100">Dosen Pembimbing</div>
+                <div class="flex items-center gap-3">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"
-                        stroke-linecap="round" stroke-linejoin="round">
+                        stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                         <circle cx="12" cy="7" r="4" />
                     </svg>
-                    <span class="sidebar-item-val muted">Belum ditentukan</span>
+                    <span class="text-sm font-bold text-gray-400 truncate">Belum ditentukan</span>
                 </div>
             </div>
 
             {{-- Tempat Magang --}}
-            <div class="card">
-                <div class="card-heading">Tempat Magang</div>
-                <div class="sidebar-item">
+            <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4 pb-3 border-b border-gray-100">Tempat Magang</div>
+                <div class="flex items-center gap-3">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"
-                        stroke-linecap="round" stroke-linejoin="round">
+                        stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
                         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                         <polyline points="9 22 9 12 15 12 15 22" />
                     </svg>
-                    <span class="sidebar-item-val muted">Belum terdaftar</span>
+                    <span class="text-sm font-bold text-gray-400 truncate">Belum terdaftar</span>
                 </div>
             </div>
 
             {{-- Logout --}}
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="logout-btn">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl text-sm font-bold transition-colors border border-red-100 mt-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                         <polyline points="16 17 21 12 16 7" />
@@ -227,7 +222,4 @@
 
         </div>
     </div>
-
-</body>
-
-</html>
+@endsection
