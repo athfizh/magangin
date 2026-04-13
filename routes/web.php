@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ProfileController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,7 +23,10 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Student profile page
-Route::get('/profile', function () {
-    return view('profile');
-})->middleware('auth')->name('profile');
+// Profile routes
+Route::middleware('auth')->group(function () {
+    Route::get('/profile',        [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/edit',   [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile',        [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile',     [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
