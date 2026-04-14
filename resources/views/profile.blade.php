@@ -17,50 +17,52 @@
     {{-- ══════════════════════
     PROFILE HERO
     ══════════════════════ --}}
-    <section class="bg-gray-50 border-b border-gray-200 py-10 px-6">
-        <div class="max-w-[900px] mx-auto flex flex-col sm:flex-row items-center sm:items-start gap-6">
+    <section class="bg-[#F3F4F4] py-16 px-6">
+        <div class="max-w-[1200px] mx-auto">
 
-            {{-- Avatar --}}
-            <div class="relative shrink-0">
-                <div class="w-24 h-24 rounded-full bg-blue-100 border-4 border-white shadow-sm flex items-center justify-center text-3xl font-black text-blue-600 tracking-tighter overflow-hidden">
-                    @if($profile && $profile->photo_path)
-                        <img src="{{ Storage::url($profile->photo_path) }}" alt="Avatar" class="w-full h-full object-cover">
-                    @else
-                        {{ $initial }}
+            <div class="w-fit mx-auto flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                {{-- Avatar --}}
+                <div class="relative shrink-0">
+                    <div
+                        class="w-24 h-24 rounded-full bg-blue-100  flex items-center justify-center text-3xl font-black text-blue-600 tracking-tighter overflow-hidden">
+                        @if($profile && $profile->photo_path)
+                            <img src="{{ Storage::url($profile->photo_path) }}" alt="Avatar" class="w-full h-full object-cover">
+                        @else
+                            {{ $initial }}
+                        @endif
+                    </div>
+                    @if($active)
+                        <div class="absolute bottom-1 right-1 w-5 h-5 bg-blue-700 border-2 border-white rounded-full">
+                        </div>
                     @endif
                 </div>
-                @if($active)
-                    <div class="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-[3px] border-white rounded-full"></div>
-                @endif
-            </div>
 
-            <div class="flex-1 text-center sm:text-left">
-                {{-- Nama & meta --}}
-                <h1 class="text-2xl font-bold text-gray-900 mb-2">{{ $profile->full_name ?? $user->username }}</h1>
+                <div class="flex-1 text-center sm:text-left">
+                    {{-- Nama & meta --}}
+                    <h1 class="text-2xl font-medium! text-gray-900 mb-1">{{ $profile->full_name ?? $user->username }}</h1>
 
-                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-sm text-gray-500 font-medium mb-6">
-                    <span>Semester {{ $profile->semester ?? '-' }}</span>
-                    <span class="w-1 h-1 rounded-full bg-gray-300"></span>
-                    <span>{{ $profile->program_studi ?? 'Program Studi -' }}</span>
-                </div>
+                    <div
+                        class="flex flex-wrap items-center justify-center sm:justify-start gap-5 text-sm text-slate-600 font-normal! mb-4">
+                        <span>Semester {{ $profile->semester ?? '-' }}</span>
+                        <span class="w-[0.8px] h-4 rounded-full bg-slate-600"></span>
+                        <span>{{ $profile->program_studi ?? 'Program Studi -' }}</span>
+                        <span class="w-[0.8px] h-4 rounded-full bg-slate-600"></span>
+                        <span>{{ $profile->tahun_ajaran ?? 'Tahun Ajaran -' }}</span>
+                    </div>
 
-                {{-- Actions --}}
-                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                    <button class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-semibold text-sm rounded-lg hover:bg-blue-700 transition-colors shadow-sm" onclick="window.location.href='{{ route('profile.edit') }}'">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                        </svg>
-                        Edit Profil
-                    </button>
-                    <button class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-gray-700 border border-gray-300 font-semibold text-sm rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="1" />
-                            <circle cx="19" cy="12" r="1" />
-                            <circle cx="5" cy="12" r="1" />
-                        </svg>
-                        Lainnya
-                    </button>
+                    {{-- Actions --}}
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                        <button
+                            class="inline-flex items-center gap-3 px-4 py-2.5 border border-black bg-blue-700 text-white font-normal! text-sm rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+                            onclick="window.location.href='{{ route('profile.edit') }}'">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                            </svg>
+                            Edit Profil
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -71,9 +73,11 @@
     TABS
     ══════════════════════ --}}
     <div class="border-b border-gray-200 bg-white">
-        <div class="max-w-[900px] mx-auto px-6 flex items-center overflow-x-auto no-scrollbar gap-8">
-            <a href="{{ route('profile.show') }}" class="py-4 text-sm font-semibold text-blue-600 border-b-2 border-blue-600 whitespace-nowrap">Ringkasan</a>
-            <a href="#" class="py-4 text-sm font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap">Laporan Magang</a>
+        <div class="max-w-[1200px] mx-auto px-6 flex items-center overflow-x-auto no-scrollbar gap-8">
+            <a href="{{ route('profile.show') }}"
+                class="py-4 text-sm font-semibold text-blue-600 border-b-2 border-blue-600 whitespace-nowrap">Ringkasan</a>
+            <a href="#" class="py-4 text-sm font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap">Laporan
+                Magang</a>
             <a href="#" class="py-4 text-sm font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap">Jadwal</a>
             <a href="#" class="py-4 text-sm font-medium text-gray-500 hover:text-gray-900 whitespace-nowrap">Notifikasi</a>
         </div>
@@ -82,7 +86,7 @@
     {{-- ══════════════════════
     CONTENT
     ══════════════════════ --}}
-    <div class="max-w-[900px] mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-[1fr_300px] gap-8">
+    <div class="max-w-[1200px] mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-[1fr_300px] gap-8">
 
         {{-- Kolom kiri --}}
         <div class="flex flex-col gap-6">
@@ -114,19 +118,26 @@
                 </div>
                 <div class="flex flex-col sm:flex-row py-3 border-b border-gray-50 last:border-0 last:pb-0 gap-1 sm:gap-4">
                     <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">Kelas & Tahun Ajaran</span>
-                    <span class="flex-1 text-sm font-bold text-gray-900">{{ $profile->kelas ?? '-' }} &mdash; {{ $profile->tahun_ajaran ?? '-' }}</span>
+                    <span class="flex-1 text-sm font-bold text-gray-900">{{ $profile->kelas ?? '-' }} &mdash;
+                        {{ $profile->tahun_ajaran ?? '-' }}</span>
                 </div>
             </div>
 
             {{-- Dokumen Pendukung --}}
             <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6 pb-4 border-b border-gray-100">Dokumen Pendukung</div>
+                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6 pb-4 border-b border-gray-100">
+                    Dokumen Pendukung</div>
 
                 <div class="flex flex-col sm:flex-row py-3 border-b border-gray-50 last:border-0 last:pb-0 gap-1 sm:gap-4">
                     <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">CV ATS Terbaru</span>
                     <span class="flex-1 text-sm font-bold text-gray-900">
                         @if($profile && $profile->cv_path)
-                            <a href="{{ Storage::url($profile->cv_path) }}" target="_blank" class="text-blue-600 hover:underline inline-flex items-center gap-1.5"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg> Lihat Berkas</a>
+                            <a href="{{ Storage::url($profile->cv_path) }}" target="_blank"
+                                class="text-blue-600 hover:underline inline-flex items-center gap-1.5"><svg width="14"
+                                    height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
+                                    </path>
+                                </svg> Lihat Berkas</a>
                         @else
                             <span class="italic text-gray-400 font-normal">Belum diunggah</span>
                         @endif
@@ -136,7 +147,12 @@
                     <span class="w-full sm:w-1/3 text-sm font-medium text-gray-500">KHS Semester Lalu</span>
                     <span class="flex-1 text-sm font-bold text-gray-900">
                         @if($profile && $profile->khs_path)
-                            <a href="{{ Storage::url($profile->khs_path) }}" target="_blank" class="text-blue-600 hover:underline inline-flex items-center gap-1.5"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg> Lihat Berkas</a>
+                            <a href="{{ Storage::url($profile->khs_path) }}" target="_blank"
+                                class="text-blue-600 hover:underline inline-flex items-center gap-1.5"><svg width="14"
+                                    height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
+                                    </path>
+                                </svg> Lihat Berkas</a>
                         @else
                             <span class="italic text-gray-400 font-normal">Belum diunggah</span>
                         @endif
@@ -146,23 +162,23 @@
 
             {{-- Keahlian --}}
             <!-- <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-                <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6 pb-4 border-b border-gray-100">Keahlian (Skills)</div>
-                <div class="flex flex-wrap gap-2">
-                    @php
-                        $skillsList = $profile->skills ?? [];
-                        if (is_string($skillsList)) {
-                            $skillsList = json_decode($skillsList, true) ?? [];
-                        }
-                    @endphp
-                    @if(is_array($skillsList) && count($skillsList) > 0)
-                        @foreach($skillsList as $skill)
-                            <span class="px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg border border-blue-100">{{ $skill }}</span>
-                        @endforeach
-                    @else
-                        <span class="text-sm text-gray-400 italic">Belum ada skill yang ditambahkan.</span>
-                    @endif
-                </div>
-            </div> -->
+                                        <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6 pb-4 border-b border-gray-100">Keahlian (Skills)</div>
+                                        <div class="flex flex-wrap gap-2">
+                                            @php
+                                                $skillsList = $profile->skills ?? [];
+                                                if (is_string($skillsList)) {
+                                                    $skillsList = json_decode($skillsList, true) ?? [];
+                                                }
+                                            @endphp
+                                            @if(is_array($skillsList) && count($skillsList) > 0)
+                                                @foreach($skillsList as $skill)
+                                                    <span class="px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg border border-blue-100">{{ $skill }}</span>
+                                                @endforeach
+                                            @else
+                                                <span class="text-sm text-gray-400 italic">Belum ada skill yang ditambahkan.</span>
+                                            @endif
+                                        </div>
+                                    </div> -->
         </div>
 
         {{-- Kolom kanan (sidebar) --}}
@@ -170,7 +186,9 @@
 
             {{-- Status Magang --}}
             <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-                <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4 pb-3 border-b border-gray-100">Status Magang</div>
+                <div
+                    class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4 pb-3 border-b border-gray-100">
+                    Status Magang</div>
                 <div class="flex items-center gap-3">
                     <div class="w-2 h-2 rounded-full bg-gray-300"></div>
                     <div class="flex-1 min-w-0">
@@ -182,7 +200,9 @@
 
             {{-- Dosen Pembimbing --}}
             <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-                <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4 pb-3 border-b border-gray-100">Dosen Pembimbing</div>
+                <div
+                    class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4 pb-3 border-b border-gray-100">
+                    Dosen Pembimbing</div>
                 <div class="flex items-center gap-3">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"
                         stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
@@ -195,7 +215,9 @@
 
             {{-- Tempat Magang --}}
             <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-                <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4 pb-3 border-b border-gray-100">Tempat Magang</div>
+                <div
+                    class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4 pb-3 border-b border-gray-100">
+                    Tempat Magang</div>
                 <div class="flex items-center gap-3">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"
                         stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
@@ -209,7 +231,8 @@
             {{-- Logout --}}
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl text-sm font-bold transition-colors border border-red-100 mt-2">
+                <button type="submit"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl text-sm font-bold transition-colors border border-red-100 mt-2">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
