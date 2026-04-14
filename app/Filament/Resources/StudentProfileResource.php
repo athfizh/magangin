@@ -77,7 +77,6 @@ class StudentProfileResource extends Resource
                                 'student' => 'Mahasiswa',
                                 'supervisor' => 'Dosen Pembimbing',
                                 'intern_coordinator' => 'Koordinator Magang',
-                                'admin' => 'Admin',
                             ])
                             ->default('student')
                             ->required()
@@ -101,7 +100,6 @@ class StudentProfileResource extends Resource
                                 'student' => 'Mahasiswa',
                                 'supervisor' => 'Dosen Pembimbing',
                                 'intern_coordinator' => 'Koordinator Magang',
-                                'admin' => 'Admin',
                                 default => '-',
                             })
                             ->visible(fn($livewire) => $livewire instanceof Pages\EditStudentProfile),
@@ -160,9 +158,14 @@ class StudentProfileResource extends Resource
                             ->tel()
                             ->maxLength(20),
 
-                        Forms\Components\TextInput::make('program_studi')
+                        Forms\Components\Select::make('program_studi')
                             ->label('Program Studi')
-                            ->maxLength(255),
+                            ->options([
+                                'ti'  => 'Teknik Informatika',
+                                'sib' => 'Sistem Informasi Bisnis',
+                            ])
+                            ->native(false)
+                            ->placeholder('Pilih Program Studi'),
 
                         Forms\Components\TextInput::make('kelas')
                             ->label('Kelas')
@@ -185,16 +188,16 @@ class StudentProfileResource extends Resource
                 // ═══════════════════════════════════════
                 // 4. KEAHLIAN — full width
                 // ═══════════════════════════════════════
-                Section::make('Keahlian')
-                    ->description('Tambahkan skill atau kompetensi yang dimiliki mahasiswa.')
-                    ->icon('heroicon-o-sparkles')
-                    ->schema([
-                        Forms\Components\TagsInput::make('skills')
-                            ->label('Daftar Keahlian')
-                            ->placeholder('Ketik skill lalu tekan Enter...')
-                            ->columnSpanFull(),
-                    ])
-                    ->columnSpanFull(),
+                // Section::make('Keahlian')
+                //     ->description('Tambahkan skill atau kompetensi yang dimiliki mahasiswa.')
+                //     ->icon('heroicon-o-sparkles')
+                //     ->schema([
+                //         Forms\Components\TagsInput::make('skills')
+                //             ->label('Daftar Keahlian')
+                //             ->placeholder('Ketik skill lalu tekan Enter...')
+                //             ->columnSpanFull(),
+                //     ])
+                //     ->columnSpanFull(),
 
                 // ═══════════════════════════════════════
                 // 5. DOKUMEN MAGANG — full width
@@ -340,7 +343,7 @@ class StudentProfileResource extends Resource
                         ->mapWithKeys(fn($v) => [$v => "Semester $v"])),
             ])
             ->actions([
-                
+
                 ViewAction::make(),
                 EditAction::make(),
                 // Action::make('reset_password')

@@ -5,14 +5,6 @@
 @push('styles')
     <!-- Styles handled by Vite Tailwind -->
     <style>
-        .bg-grid {
-            background-color: #f8fafc;
-            background-image:
-                linear-gradient(to right, #e2e8f0 1px, transparent 1px),
-                linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
-            background-size: 40px 40px;
-        }
-
         /* ── Diamond floating shapes ── */
         .diamond {
             transform: rotate(45deg);
@@ -32,13 +24,13 @@
     {{-- ── HERO ── --}}
 
     <section class="bg-grid">
-        
+
         <div class="relative min-h-screen flex flex-col items-center overflow-hidden px-4">
             {{-- ─── Floating Diamond / Star Shapes (Background) ─── --}}
 
             {{-- Diamond 1 – top left --}}
             <div
-                class="diamond absolute top-16 left-8 w-6 h-6 bg-blue-100 border border-blue-200 rounded-sm opacity-70 animate-float-slow hidden sm:block">
+                class="diamond absolute top-16 left-8 w-10 h-10 bg-blue-100 border border-blue-200 rounded-sm opacity-70 animate-float-slow hidden sm:block">
             </div>
 
             {{-- Diamond 2 – top right --}}
@@ -48,12 +40,12 @@
 
             {{-- Diamond 3 – mid left --}}
             <div
-                class="diamond absolute top-1/3 left-12 w-5 h-5 bg-slate-200 border border-slate-300 rounded-sm opacity-60 animate-float-fast hidden md:block">
+                class="diamond absolute top-1/3 left-20 w-12 h-12 bg-slate-200 border border-slate-300 rounded-sm opacity-60 animate-float-fast hidden md:block">
             </div>
 
             {{-- Diamond 4 – mid right --}}
             <div
-                class="diamond absolute top-1/2 right-10 w-8 h-8 bg-blue-100 border border-blue-200 rounded-sm opacity-40 animate-float-slow hidden md:block">
+                class="diamond absolute top-1/2 right-10 w-14 h-14 bg-blue-100 border border-blue-200 rounded-sm opacity-40 animate-float-slow hidden md:block">
             </div>
 
             {{-- Diamond 5 – bottom left corner --}}
@@ -69,64 +61,75 @@
 
 
                 {{-- ── H1 Headline ── --}}
-                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-normal leading-tight mt-6 max-w-4xl text-slate-800">
-                    Platform
-                    <span class="text-blue-600">Magang Terbaik</span>
-                    untuk Mahasiswa JTI.
+                <h2 class="text-3xl font-medium leading-tight mt-6 max-w-4xl text-slate-700">
+                    Hi, Mahasiswa JTI 👋🏻.
+                </h2>
 
-                </h1>
-
+                <h2 class="text-4xl md:text-5xl lg:text-6xl font-medium leading-tight mt-6 max-w-5xl text-slate-800">
+                    Connecting you to top internships with JTI partners.
+                </h2>
 
                 {{-- ── Sub-headline ── --}}
-                <p class="text-lg text-gray-500 mt-4 max-w-2xl leading-relaxed">
+                <p class="text-lg font-light text-gray-400 mt-7 max-w-2xl leading-relaxed">
                     Magangin adalah platform yang membantu mahasiswa Jurusan Teknologi Informasi menemukan dan mengelola
-                    peluang magang dengan mudah, cepat, dan terarah
+                    kesempatan magang dengan mudah, dan terarah.
                 </p>
 
-                <div class="mt-10 flex flex-col sm:flex-row items-center gap-4">
+                <div class="mt-8 flex flex-col sm:flex-row items-center gap-4">
 
                     @auth
-                        @php
-                            $role = auth()->user()->role;
-                            $url = match ($role) {
-                                'admin' => '/admin',
-                                'supervisor' => '/dosen',
-                                'intern_coordinator' => '/koordinator',
-                                default => '/profile',
-                            };
-                            $label = $role === 'student' ? 'Lihat Profil' : 'Buka Dashboard';
-                        @endphp
-                        <!-- <a href="{{ $url }}" class="btn-hero-primary">{{ $label }} →</a> -->
+                            @php
+                                $role = auth()->user()->role;
+                                $url = match ($role) {
+                                    'admin' => '/admin',
+                                    'supervisor' => '/dosen',
+                                    'intern_coordinator' => '/koordinator',
+                                    default => '/profile',
+                                };
+                                $label = $role === 'student' ? 'Lihat Profil Sekarang' : 'Buka Dashboard Sekarang';
+                            @endphp
 
-                        <a href="{{ $url }}"
-                            class="inline-flex items-center gap-3 px-4 py-4 bg-blue-700 text-white text-sm font-normal rounded-xl shadow-lg hover:shadow-blue-300 hover:shadow-xl hover:scale-105 transition-all duration-300 active:scale-95">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                            </svg>
-                            {{ $label }}
-                        </a>
+                            <a href="{{ $url }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-normal text-white
+                           bg-blue-700 border-2 border-black shadow-[4px_6px_0_#000]
+                           hover:shadow-[6px_8px_0_#000] hover:-translate-x-0.5 hover:-translate-y-0.5
+                           active:shadow-[2px_3px_0_#000] active:translate-x-0.5 active:translate-y-0.5
+                           transition-all duration-150 no-underline">
+
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                </svg>
+
+                                {{ $label }}
+                            </a>
                     @else
-                        <a href="{{ route('login') }}"
-                            class="inline-flex items-center gap-3 px-4 py-4 bg-blue-700 text-white text-sm font-normal rounded-xl shadow-lg hover:shadow-blue-300 hover:shadow-xl hover:scale-105 transition-all duration-300 active:scale-95">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                            </svg>
-                            Masuk ke Dashboard
-                        </a>
+                            <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-normal text-white
+                           bg-blue-700 border-2 border-black shadow-[4px_6px_0_#000]
+                           hover:shadow-[6px_8px_0_#000] hover:-translate-x-0.5 hover:-translate-y-0.5
+                           active:shadow-[2px_3px_0_#000] active:translate-x-0.5 active:translate-y-0.5
+                           transition-all duration-150 no-underline">
+
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                </svg>
+
+                                Masuk ke Dashboard
+                            </a>
                     @endauth
                 </div>
 
                 {{-- ── Trust Indicators ── --}}
-                <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-6 text-sm text-gray-400">
+                <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-2 mt-10 text-sm text-gray-400">
                     <span class="flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd"
                                 d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
                                 clip-rule="evenodd" />
                         </svg>
-                        Gratis untuk mahasiswa
+                        Tanpa Biaya Pendaftaran
                     </span>
                     <span class="flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
@@ -134,15 +137,7 @@
                                 d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
                                 clip-rule="evenodd" />
                         </svg>
-                        Tanpa biaya pendaftaran
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd"
-                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        Proses cepat & mudah
+                        Proses Mudah & Cepat
                     </span>
                 </div>
 
@@ -153,10 +148,10 @@
             {{-- SECTION 2 – BOTTOM VISUAL (IMAGE + CARDS) --}}
             {{-- ═══════════════════════════════════════════════════════ --}}
 
-            <div class="relative mt-16 w-full max-w-6xl flex justify-center items-end min-h-96 z-10">
+            <div class="relative mt-20 w-full max-w-6xl flex justify-center items-end min-h-96 z-10">
 
                 {{-- ── Blue Rectangle Backdrop ── --}}
-                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-64 bg-blue-600 rounded-t-3xl z-0">
+                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-72 bg-blue-700 rounded-t-3xl z-0">
                 </div>
 
                 {{-- ── Hero Image (3 Professionals) ── --}}
@@ -172,7 +167,7 @@
                     {{-- Icon Box --}}
                     <div
                         class="shrink-0 w-11 h-11 rounded-xl bg-blue-100
-                                                                                                                                                    flex items-center justify-center">
+                                                                                                                                                                                        flex items-center justify-center">
                         <i data-lucide="zap" class="w-5 h-5 text-blue-600"></i>
                     </div>
                     <div>
@@ -185,7 +180,7 @@
                 <div
                     class="absolute left-10 bottom-10 hidden md:flex bg-white rounded-xl shadow-xl border border-gray-100 p-4 items-center gap-4 z-20 min-w-[190px]">
                     {{-- Icon Circle --}}
-                    <div class="shrink-0 w-11 h-11 rounded-full bg-blue-600 flex items-center justify-center">
+                    <div class="shrink-0 w-11 h-11 rounded-full bg-blue-700 flex items-center justify-center">
                         <i data-lucide="search" class="w-5 h-5 text-white"></i>
                     </div>
                     <div>
@@ -213,7 +208,7 @@
                 <div
                     class="absolute right-10 bottom-5 hidden md:flex bg-white rounded-xl shadow-xl border border-gray-100 p-4 items-center gap-4 z-20 min-w-[200px]">
                     {{-- Icon Circle --}}
-                    <div class="shrink-0 w-11 h-11 rounded-full bg-blue-600 flex items-center justify-center">
+                    <div class="shrink-0 w-11 h-11 rounded-full bg-blue-700 flex items-center justify-center">
                         <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
                     </div>
                     <div>
@@ -239,7 +234,7 @@
                 </div>
 
                 <div class="bg-white rounded-xl shadow-md border border-gray-100 p-3 flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
+                    <div class="w-9 h-9 rounded-full bg-blue-700 flex items-center justify-center shrink-0">
                         <i data-lucide="search" class="w-4 h-4 text-white"></i>
                     </div>
                     <div>
@@ -259,7 +254,7 @@
                 </div>
 
                 <div class="bg-white rounded-xl shadow-md border border-gray-100 p-3 flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
+                    <div class="w-9 h-9 rounded-full bg-blue-700 flex items-center justify-center shrink-0">
                         <i data-lucide="trending-up" class="w-4 h-4 text-white"></i>
                     </div>
                     <div>
@@ -332,218 +327,413 @@
 
     {{-- ── LOWONGAN ── --}}
     <section id="lowongan" class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-6">
 
-            {{-- Section Header --}}
-            <div class="text-center mb-12">
-                <h2 class="text-3xl md:text-4xl  font-medium text-slate-900 mb-3">
-                    Lowongan Terbaru
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="mb-10 text-center space-y-5">
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-medium text-slate-900 mb-2 leading-snug">
+                    Lowongan
+                    <span class="relative inline-block">
+                        <span class="relative z-10">Magang</span>
+                        <span class="absolute inset-x-0 bottom-1 h-4 bg-blue-400 rounded-full -rotate-1"></span>
+                    </span>
                 </h2>
+
+                <p class="text-lg font-light text-gray-500  max-w-xl mx-auto">
+                    Temukan peluang magang yang cocok dengan skill kamu — siapa tahu ini awal dari karier impianmu.
+                </p>
             </div>
 
-            {{-- Search Bar --}}
-            <div class="mx-auto mb-12">
-                <div class="flex flex-col sm:flex-row gap-3 bg-slate-100 border border-slate-200 rounded-lg p-4">
-                    <div class="flex items-center gap-2 flex-1 bg-white rounded-lg px-4 py-2 border border-slate-200">
-                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            {{-- Search + Filter Bar --}}
+            <div class="my-10">
+                <div class="flex flex-col sm:flex-row gap-3 bg-[#F3F4F4] border border-gray-200 rounded-lg p-3">
+
+                    {{-- Search Input --}}
+                    <div class="flex items-center gap-2 flex-1 bg-white rounded-md px-4 py-2.5 border border-gray-200">
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                         <input type="text" placeholder="Cari posisi, skill, atau perusahaan..."
                             class="flex-1 text-sm text-slate-700 placeholder-slate-400 bg-transparent outline-none" />
                     </div>
-                    <select
-                        class="sm:w-40 bg-white rounded-lg px-3 py-2 border border-slate-200 text-sm text-slate-600 outline-none">
-                        <option>Semua Tipe</option>
-                        <option>Full-time</option>
-                        <option>Part-time</option>
-                        <option>Remote</option>
-                        <option>Freelance</option>
-                    </select>
+
+                    {{-- Filter Toggle Button --}}
+                    <button onclick="toggleFilter()" id="filter-toggle-btn"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-md text-sm text-slate-600 hover:border-blue-400 hover:text-blue-600 transition duration-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z" />
+                        </svg>
+                        Filter
+                        <svg id="filter-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    {{-- Search Button --}}
                     <button
-                        class="px-6 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition duration-300 shadow-md hover:shadow-lg hover:scale-105 active:scale-95">
+                        class="px-6 py-2.5 bg-blue-700 text-white text-sm font-medium rounded-md hover:bg-blue-800 transition duration-200 active:scale-95">
                         Cari
                     </button>
+                </div>
+
+                {{-- Filter Panel (collapsed by default) --}}
+                <div id="filter-panel" class="hidden mt-2 bg-[#F3F4F4] border border-gray-200 rounded-lg p-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Tipe Pekerjaan</label>
+                            <select
+                                class="w-full bg-white border border-gray-200 rounded-md px-3 py-2 text-sm text-slate-600 outline-none">
+                                <option>Semua Tipe</option>
+                                <option>Full-time</option>
+                                <option>Part-time</option>
+                                <option>Remote</option>
+                                <option>Freelance</option>
+                                <option>Hybrid</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Lokasi</label>
+                            <select
+                                class="w-full bg-white border border-gray-200 rounded-md px-3 py-2 text-sm text-slate-600 outline-none">
+                                <option>Semua Kota</option>
+                                <option>Jakarta</option>
+                                <option>Bandung</option>
+                                <option>Surabaya</option>
+                                <option>Yogyakarta</option>
+                                <option>Remote</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Bidang</label>
+                            <select
+                                class="w-full bg-white border border-gray-200 rounded-md px-3 py-2 text-sm text-slate-600 outline-none">
+                                <option>Semua Bidang</option>
+                                <option>Teknologi</option>
+                                <option>Desain</option>
+                                <option>Keuangan</option>
+                                <option>Pemasaran</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Status</label>
+                            <select
+                                class="w-full bg-white border border-gray-200 rounded-md px-3 py-2 text-sm text-slate-600 outline-none">
+                                <option>Semua Status</option>
+                                <option>Buka</option>
+                                <option>Tutup</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 mt-3 pt-3 border-t border-gray-200">
+                        <button class="text-xs text-slate-500 hover:text-slate-700 px-3 py-1.5 rounded transition">Reset
+                            Filter</button>
+                        <button
+                            class="text-xs bg-blue-700 text-white px-4 py-1.5 rounded hover:bg-blue-800 transition">Terapkan</button>
+                    </div>
                 </div>
             </div>
 
             {{-- Job Cards Grid --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 
-                {{-- Job Card 1 --}}
+                {{-- Kartu 1 --}}
                 <article
-                    class="group bg-white border border-slate-100 rounded-xl p-6 shadow hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1 transition duration-300 flex flex-col gap-4 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 opacity-50"></div>
-                    <div class="flex items-start justify-between relative z-10">
-                        <div class="w-11 h-11 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
-                            <span class="text-blue-800 font-extrabold text-sm">G</span>
+                    class="group bg-white border border-gray-200 rounded-xl p-5 hover:border-blue-300 transition duration-200 flex flex-col gap-4">
+
+                    {{-- Header: Nama Perusahaan + Status Badge --}}
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 font-medium mb-0.5">Gojek · Jakarta Selatan</p>
+                            <h3
+                                class="text-base font-medium text-slate-900 group-hover:text-blue-700 transition duration-150 leading-snug">
+                                Senior Frontend Developer
+                            </h3>
                         </div>
                         <span
-                            class="text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100 px-2.5 py-1 rounded-full">Full-time</span>
+                            class="shrink-0 ml-3 text-xs font-medium bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded-full">
+                            Buka
+                        </span>
                     </div>
-                    <div class="relative z-10">
-                        <h3
-                            class="font-bold text-blue-900 text-base mb-1 group-hover:text-blue-600 transition duration-200">
-                            Senior Frontend Developer</h3>
-                        <p class="text-slate-500 text-sm mb-3">Gojek · Jakarta Selatan</p>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">React.js</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">TypeScript</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Next.js</span>
+
+                    {{-- Tipe Kerja --}}
+                    <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        Full-time
+                    </div>
+
+                    {{-- Skills --}}
+                    <div class="flex flex-wrap gap-1.5">
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">React.js</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">TypeScript</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Next.js</span>
+                    </div>
+
+                    {{-- Footer --}}
+                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                        <div>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wide font-medium">Buka s/d</p>
+                            <p class="text-xs text-slate-600 font-medium">30 Apr 2025</p>
                         </div>
-                    </div>
-                    <div class="flex items-center justify-between mt-auto relative z-10 pt-3 border-t border-slate-100">
-                        <span class="text-sm font-semibold text-slate-700">Rp 18 – 28 jt/bln</span>
-                        <button variant="primary">Lamar</button>
+                        <button
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:text-white border border-blue-200 hover:bg-blue-700 hover:border-blue-700 px-3 py-1.5 rounded-lg transition duration-200">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Lamar
+                        </button>
                     </div>
                 </article>
 
-                {{-- Job Card 2 --}}
+                {{-- Kartu 2 --}}
                 <article
-                    class="group bg-white border border-slate-100 rounded-xl p-6 shadow hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1 transition duration-300 flex flex-col gap-4 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 opacity-50"></div>
-                    <div class="flex items-start justify-between relative z-10">
-                        <div class="w-11 h-11 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
-                            <span class="text-blue-800 font-extrabold text-sm">T</span>
+                    class="group bg-white border border-gray-200 rounded-xl p-5 hover:border-blue-300 transition duration-200 flex flex-col gap-4">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 font-medium mb-0.5">Traveloka · Remote Indonesia</p>
+                            <h3
+                                class="text-base font-medium text-slate-900 group-hover:text-blue-700 transition duration-150 leading-snug">
+                                Product Manager
+                            </h3>
                         </div>
                         <span
-                            class="text-xs font-medium bg-green-50 text-green-700 border border-green-100 px-2.5 py-1 rounded-full">Remote</span>
+                            class="shrink-0 ml-3 text-xs font-medium bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded-full">
+                            Buka
+                        </span>
                     </div>
-                    <div class="relative z-10">
-                        <h3
-                            class="font-bold text-blue-900 text-base mb-1 group-hover:text-blue-600 transition duration-200">
-                            Product Manager</h3>
-                        <p class="text-slate-500 text-sm mb-3">Traveloka · Remote Indonesia</p>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Product</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Agile</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">OKR</span>
+                    <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        Remote
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Produk</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Agile</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">OKR</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                        <div>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wide font-medium">Buka s/d</p>
+                            <p class="text-xs text-slate-600 font-medium">15 Mei 2025</p>
                         </div>
-                    </div>
-                    <div class="flex items-center justify-between mt-auto relative z-10 pt-3 border-t border-slate-100">
-                        <span class="text-sm font-semibold text-slate-700">Rp 22 – 35 jt/bln</span>
-                        <button variant="primary">Lamar</button>
+                        <button
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:text-white border border-blue-200 hover:bg-blue-700 hover:border-blue-700 px-3 py-1.5 rounded-lg transition duration-200">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Lamar
+                        </button>
                     </div>
                 </article>
 
-                {{-- Job Card 3 --}}
+                {{-- Kartu 3 --}}
                 <article
-                    class="group bg-white border border-slate-100 rounded-xl p-6 shadow hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1 transition duration-300 flex flex-col gap-4 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 opacity-50"></div>
-                    <div class="flex items-start justify-between relative z-10">
-                        <div class="w-11 h-11 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
-                            <span class="text-blue-800 font-extrabold text-sm">S</span>
+                    class="group bg-white border border-gray-200 rounded-xl p-5 hover:border-blue-300 transition duration-200 flex flex-col gap-4">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 font-medium mb-0.5">Shopee · Jakarta Pusat</p>
+                            <h3
+                                class="text-base font-medium text-slate-900 group-hover:text-blue-700 transition duration-150 leading-snug">
+                                UI/UX Designer
+                            </h3>
                         </div>
                         <span
-                            class="text-xs font-medium bg-purple-50 text-purple-700 border border-purple-100 px-2.5 py-1 rounded-full">Hybrid</span>
+                            class="shrink-0 ml-3 text-xs font-medium bg-red-50 text-red-600 border border-red-200 px-2.5 py-1 rounded-full">
+                            Tutup
+                        </span>
                     </div>
-                    <div class="relative z-10">
-                        <h3
-                            class="font-bold text-blue-900 text-base mb-1 group-hover:text-blue-600 transition duration-200">
-                            UI/UX Designer</h3>
-                        <p class="text-slate-500 text-sm mb-3">Shopee · Jakarta Pusat</p>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Figma</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Prototyping</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Research</span>
+                    <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        Hybrid
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Figma</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Prototyping</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Riset</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                        <div>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wide font-medium">Ditutup</p>
+                            <p class="text-xs text-red-500 font-medium">10 Apr 2025</p>
                         </div>
-                    </div>
-                    <div class="flex items-center justify-between mt-auto relative z-10 pt-3 border-t border-slate-100">
-                        <span class="text-sm font-semibold text-slate-700">Rp 14 – 22 jt/bln</span>
-                        <button variant="primary">Lamar</button>
+                        <button disabled
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 border border-gray-200 px-3 py-1.5 rounded-lg cursor-not-allowed">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Lamar
+                        </button>
                     </div>
                 </article>
 
-                {{-- Job Card 4 --}}
+                {{-- Kartu 4 --}}
                 <article
-                    class="group bg-white border border-slate-100 rounded-xl p-6 shadow hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1 transition duration-300 flex flex-col gap-4 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 opacity-50"></div>
-                    <div class="flex items-start justify-between relative z-10">
-                        <div class="w-11 h-11 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
-                            <span class="text-blue-800 font-extrabold text-sm">B</span>
+                    class="group bg-white border border-gray-200 rounded-xl p-5 hover:border-blue-300 transition duration-200 flex flex-col gap-4">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 font-medium mb-0.5">BCA Digital · BSD City</p>
+                            <h3
+                                class="text-base font-medium text-slate-900 group-hover:text-blue-700 transition duration-150 leading-snug">
+                                Backend Engineer (Laravel)
+                            </h3>
                         </div>
                         <span
-                            class="text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100 px-2.5 py-1 rounded-full">Full-time</span>
+                            class="shrink-0 ml-3 text-xs font-medium bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded-full">
+                            Buka
+                        </span>
                     </div>
-                    <div class="relative z-10">
-                        <h3
-                            class="font-bold text-blue-900 text-base mb-1 group-hover:text-blue-600 transition duration-200">
-                            Backend Engineer (Laravel)</h3>
-                        <p class="text-slate-500 text-sm mb-3">BCA Digital · BSD City</p>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Laravel</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">MySQL</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Redis</span>
+                    <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        Full-time
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Laravel</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">MySQL</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Redis</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                        <div>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wide font-medium">Buka s/d</p>
+                            <p class="text-xs text-slate-600 font-medium">20 Mei 2025</p>
                         </div>
-                    </div>
-                    <div class="flex items-center justify-between mt-auto relative z-10 pt-3 border-t border-slate-100">
-                        <span class="text-sm font-semibold text-slate-700">Rp 15 – 25 jt/bln</span>
-                        <button variant="primary">Lamar</button>
+                        <button
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:text-white border border-blue-200 hover:bg-blue-700 hover:border-blue-700 px-3 py-1.5 rounded-lg transition duration-200">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Lamar
+                        </button>
                     </div>
                 </article>
 
-                {{-- Job Card 5 --}}
+                {{-- Kartu 5 --}}
                 <article
-                    class="group bg-white border border-slate-100 rounded-xl p-6 shadow hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1 transition duration-300 flex flex-col gap-4 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 opacity-50"></div>
-                    <div class="flex items-start justify-between relative z-10">
-                        <div class="w-11 h-11 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
-                            <span class="text-blue-800 font-extrabold text-sm">O</span>
+                    class="group bg-white border border-gray-200 rounded-xl p-5 hover:border-blue-300 transition duration-200 flex flex-col gap-4">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 font-medium mb-0.5">OVO · Yogyakarta</p>
+                            <h3
+                                class="text-base font-medium text-slate-900 group-hover:text-blue-700 transition duration-150 leading-snug">
+                                Data Analyst
+                            </h3>
                         </div>
                         <span
-                            class="text-xs font-medium bg-orange-50 text-orange-700 border border-orange-100 px-2.5 py-1 rounded-full">Part-time</span>
+                            class="shrink-0 ml-3 text-xs font-medium bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded-full">
+                            Buka
+                        </span>
                     </div>
-                    <div class="relative z-10">
-                        <h3
-                            class="font-bold text-blue-900 text-base mb-1 group-hover:text-blue-600 transition duration-200">
-                            Data Analyst</h3>
-                        <p class="text-slate-500 text-sm mb-3">OVO · Yogyakarta</p>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Python</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Tableau</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">SQL</span>
+                    <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        Part-time
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Python</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Tableau</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">SQL</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                        <div>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wide font-medium">Buka s/d</p>
+                            <p class="text-xs text-slate-600 font-medium">25 Mei 2025</p>
                         </div>
-                    </div>
-                    <div class="flex items-center justify-between mt-auto relative z-10 pt-3 border-t border-slate-100">
-                        <span class="text-sm font-semibold text-slate-700">Rp 8 – 13 jt/bln</span>
-                        <button variant="primary">Lamar</button>
+                        <button
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:text-white border border-blue-200 hover:bg-blue-700 hover:border-blue-700 px-3 py-1.5 rounded-lg transition duration-200">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Lamar
+                        </button>
                     </div>
                 </article>
 
-                {{-- Job Card 6 --}}
+                {{-- Kartu 6 --}}
                 <article
-                    class="group bg-white border border-slate-100 rounded-xl p-6 shadow hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1 transition duration-300 flex flex-col gap-4 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 opacity-50"></div>
-                    <div class="flex items-start justify-between relative z-10">
-                        <div class="w-11 h-11 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
-                            <span class="text-blue-800 font-extrabold text-sm">K</span>
+                    class="group bg-white border border-gray-200 rounded-xl p-5 hover:border-blue-300 transition duration-200 flex flex-col gap-4">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 font-medium mb-0.5">Kreditku · Remote</p>
+                            <h3
+                                class="text-base font-medium text-slate-900 group-hover:text-blue-700 transition duration-150 leading-snug">
+                                DevOps Engineer
+                            </h3>
                         </div>
                         <span
-                            class="text-xs font-medium bg-green-50 text-green-700 border border-green-100 px-2.5 py-1 rounded-full">Remote</span>
+                            class="shrink-0 ml-3 text-xs font-medium bg-red-50 text-red-600 border border-red-200 px-2.5 py-1 rounded-full">
+                            Tutup
+                        </span>
                     </div>
-                    <div class="relative z-10">
-                        <h3
-                            class="font-bold text-blue-900 text-base mb-1 group-hover:text-blue-600 transition duration-200">
-                            DevOps Engineer</h3>
-                        <p class="text-slate-500 text-sm mb-3">Kreditku · Remote</p>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Docker</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">Kubernetes</span>
-                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-md">AWS</span>
+                    <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        Remote
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Docker</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">Kubernetes</span>
+                        <span
+                            class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">AWS</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                        <div>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-wide font-medium">Ditutup</p>
+                            <p class="text-xs text-red-500 font-medium">5 Apr 2025</p>
                         </div>
-                    </div>
-                    <div class="flex items-center justify-between mt-auto relative z-10 pt-3 border-t border-slate-100">
-                        <span class="text-sm font-semibold text-slate-700">Rp 20 – 32 jt/bln</span>
-                        <button variant="primary">Lamar</button>
+                        <button disabled
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 border border-gray-200 px-3 py-1.5 rounded-lg cursor-not-allowed">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Lamar
+                        </button>
                     </div>
                 </article>
 
             </div>
 
-            {{-- View All --}}
-            <div class="text-center mt-12">
+            {{-- Lihat Semua --}}
+            <div class="text-center mt-10">
                 <a href="#"
-                    class="inline-flex items-center gap-2 px-8 py-3 rounded-xl border-2 border-blue-800 text-blue-800 font-semibold text-sm hover:bg-blue-800 hover:text-white transition duration-300 hover:scale-105 active:scale-95">
+                    class="inline-flex items-center gap-2 px-7 py-2.5 rounded-lg border border-blue-700 text-blue-700 font-medium text-sm hover:bg-blue-700 hover:text-white transition duration-200 active:scale-95">
                     Lihat Semua Lowongan
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -551,6 +741,7 @@
                     </svg>
                 </a>
             </div>
+
         </div>
     </section>
 
@@ -559,6 +750,15 @@
 
         <script>
             lucide.createIcons();
+
+            function toggleFilter() {
+                const panel = document.getElementById('filter-panel');
+                const chevron = document.getElementById('filter-chevron');
+                const isHidden = panel.classList.contains('hidden');
+                panel.classList.toggle('hidden', !isHidden);
+                chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.tab-btn').forEach(b => {
