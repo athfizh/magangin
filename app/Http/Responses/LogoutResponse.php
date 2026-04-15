@@ -7,13 +7,24 @@ use Illuminate\Http\RedirectResponse;
 use Livewire\Features\SupportRedirects\Redirector;
 
 /**
- * Override Filament's default LogoutResponse to always redirect to the
- * unified /login page instead of the panel-specific login URL (e.g. /admin/login).
+ * Override LogoutResponse Filament untuk semua panel.
+ *
+ * Setelah logout dari panel manapun (admin, dosen, koordinator),
+ * user diarahkan ke halaman utama (/) bukan ke halaman login panel.
+ *
+ * Didaftarkan di AppServiceProvider::register() via service container binding.
  */
 class LogoutResponse implements Responsable
 {
+    /**
+     * Redirect ke halaman home (/) setelah logout.
+     *
+     * @param  mixed  $request
+     * @return RedirectResponse|Redirector
+     */
     public function toResponse($request): RedirectResponse|Redirector
     {
-        return redirect()->route('login');
+        // Redirect ke home, bukan ke /login atau /admin/login
+        return redirect()->route('home');
     }
 }

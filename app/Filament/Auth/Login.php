@@ -9,10 +9,27 @@ use Filament\Auth\Pages\Login as BaseLogin;
 
 class Login extends BaseLogin
 {
-    public function form(Schema $schema): Schema  
+
+    public function getTitle(): string|\Illuminate\Contracts\Support\Htmlable
+    {
+        return 'Selamat Datang 👋';
+    }
+
+    public function getHeading(): string|\Illuminate\Contracts\Support\Htmlable
+    {
+        return 'Masuk ke Magangin';
+    }
+
+    public function getSubheading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return 'Masukkan kredensial kamu untuk melanjutkan.';
+    }
+    
+    public function form(Schema $schema): Schema
     {
         return $schema
             ->components([
+
                 $this->getUsernameFormComponent(),
                 $this->getPasswordFormComponent(),
                 $this->getRememberFormComponent(),

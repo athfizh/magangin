@@ -10,11 +10,14 @@ class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
-     * Bind custom Filament responses so logout redirects to /login.
+     *
+     * Binding custom responses untuk Filament panel:
+     * - LogoutResponse: setelah logout dari panel manapun, redirect ke / (home)
+     *   bukan ke halaman login panel (default Filament behavior).
      */
     public function register(): void
     {
-        // Override Filament's LogoutResponse → redirect to unified /login
+        // Override Filament's LogoutResponse → redirect ke home (/) setelah logout
         $this->app->bind(LogoutResponseContract::class, LogoutResponse::class);
     }
 
