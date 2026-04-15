@@ -24,6 +24,20 @@ class EditStudentProfile extends EditRecord
         return $this->getResource()::getUrl('index');
     }
 
+    /**
+     * Setelah record StudentProfile disimpan, sync username di tabel users
+     * agar selalu sama dengan NIM terbaru.
+     */
+    protected function afterSave(): void
+    {
+        $record = $this->getRecord();
+
+        // Jika NIM berubah, update username di tabel users
+        if ($record->wasChanged('nim') && $record->user) {
+            $record->user->update(['username' => $record->nim]);
+        }
+    }
+
     protected function getSavedNotification(): ?Notification
     {
         return Notification::make()

@@ -16,4 +16,6 @@ class ViewStudentProfile extends ViewRecord
             Actions\EditAction::make()->label('Edit Profil'),
         ];
     }
+
+    
 }

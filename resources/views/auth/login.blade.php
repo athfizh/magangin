@@ -16,11 +16,11 @@
 
 <body class="font-['Google_Sans',sans-serif] min-h-screen flex items-center justify-center bg-[#F3F4F4]">
 
-    <div class="bg-white rounded-2xl p-10 w-full max-w-xl border border-gray-300">
+    <div class="bg-white rounded-3xl p-10 w-full max-w-xl border border-gray-300">
         <div class="text-center space-y-4 mb-7">
-            <img src="{{ asset('logo/logo.png') }}" class="w-20 h-20 mx-auto"/>
+            <img src="{{ asset('logo/jti-logo.png') }}" class="w-20 h-20 mx-auto"/>
             <div class="text-2xl font-medium text-slate-900 tracking-[-0.03em]">MAGANGIN</div>
-            <p class="text-sm max-w-[85%] mx-auto font-light text-gray-500 ">Sistem Informasi Manajemen Magang Mahasiswa Jurusan Teknologi Informasi - Politeknin Negeri Malang.</p>
+            <p class="text-sm max-w-[85%] mx-auto font-light text-gray-500 ">Sistem Informasi Manajemen Magang Mahasiswa Jurusan Teknologi Informasi - Politeknik Negeri Malang.</p>
         </div>
 
         {{-- General errors (unauthorized, inactive, etc.) --}}
@@ -66,7 +66,7 @@
         </form>
 
         <a href="{{ route('home') }}"
-            class="block text-center mt-5 text-[0.85rem] underline text-gray-600 hover:text-blue-600">Kembali ke
+            class="block text-center mt-5 text-[0.85rem] underline text-gray-600 hover:text-blue-700">Kembali ke
             Beranda</a>
     </div>
 

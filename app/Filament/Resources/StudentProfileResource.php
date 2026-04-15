@@ -49,10 +49,11 @@ class StudentProfileResource extends Resource
         return 'Profil Mahasiswa';
     }
 
-    public static function getNavigationGroup(): ?string
-    {
-        return 'Manajemen Mahasiswa';
-    }
+
+    // public static function getNavigationGroup(): ?string
+    // {
+    //     return null;
+    // }
 
     public static function getNavigationSort(): ?int
     {
@@ -71,21 +72,10 @@ class StudentProfileResource extends Resource
                     ->description('Username diambil otomatis dari NIM. Password di-generate secara acak saat akun pertama kali dibuat.')
                     ->icon('heroicon-o-user-circle')
                     ->schema([
-                        Forms\Components\Select::make('role')
-                            ->label('Role Akun')
-                            ->options([
-                                'student' => 'Mahasiswa',
-                                'supervisor' => 'Dosen Pembimbing',
-                                'intern_coordinator' => 'Koordinator Magang',
-                            ])
-                            ->default('student')
-                            ->required()
-                            ->native(false)
-                            ->visible(fn($livewire) => $livewire instanceof Pages\CreateStudentProfile),
-
                         Forms\Components\Toggle::make('is_active_user')
                             ->label('Akun Aktif')
                             ->default(true)
+
                             ->helperText('Jika dinonaktifkan, mahasiswa tidak dapat login.')
                             ->visible(fn($livewire) => $livewire instanceof Pages\CreateStudentProfile),
 
@@ -103,16 +93,16 @@ class StudentProfileResource extends Resource
                                 default => '-',
                             })
                             ->visible(fn($livewire) => $livewire instanceof Pages\EditStudentProfile),
-                    ])
+                    ])->hidden(fn($livewire) => $livewire instanceof Pages\ViewStudentProfile)
                     ->columns(2)
                     ->columnSpanFull(),
 
                 // ═══════════════════════════════════════
-                // 2. FOTO PROFIL — full width, di atas identitas
+                // 3. IDENTITAS MAHASISWA — full width
                 // ═══════════════════════════════════════
-                Section::make('Foto Profil')
-                    ->description('Upload foto profil mahasiswa. Akan ditampilkan pada halaman profil dan daftar mahasiswa.')
-                    ->icon('heroicon-o-camera')
+                Section::make('Identitas Mahasiswa')
+                    ->description('Informasi pribadi dan data akademik mahasiswa.')
+                    ->icon('heroicon-o-identification')
                     ->schema([
                         Forms\Components\FileUpload::make('photo_path')
                             ->label('Foto Profil')
@@ -124,18 +114,9 @@ class StudentProfileResource extends Resource
                             ->avatar()
                             ->helperText('Maks. 2 MB. Format JPG / PNG.')
                             ->columnSpanFull(),
-                    ])
-                    ->columnSpanFull(),
-
-                // ═══════════════════════════════════════
-                // 3. IDENTITAS MAHASISWA — full width
-                // ═══════════════════════════════════════
-                Section::make('Identitas Mahasiswa')
-                    ->description('Informasi pribadi dan data akademik mahasiswa.')
-                    ->icon('heroicon-o-identification')
-                    ->schema([
                         Forms\Components\TextInput::make('full_name')
                             ->label('Nama Lengkap')
+                            ->placeholder("Mahasiswa JTI 1")
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
@@ -143,9 +124,41 @@ class StudentProfileResource extends Resource
                         Forms\Components\TextInput::make('nim')
                             ->label('NIM')
                             ->required()
+                            ->placeholder("244000000000")
                             ->unique(ignoreRecord: true)
                             ->maxLength(50)
                             ->helperText('NIM akan otomatis menjadi username akun.'),
+
+                        Forms\Components\Select::make('program_studi')
+                            ->label('Program Studi')->required()
+                            ->options([
+                                'TI' => 'Teknik Informatika',
+                                'SIB' => 'Sistem Informasi Bisnis',
+                                'PPLS' => 'Pengembangan Piranti Lunak Situs ',
+                            ])
+                            ->native(false)
+                            ->placeholder('Pilih Program Studi'),
+
+                        Forms\Components\TextInput::make('tahun_ajaran')
+                            ->label('Tahun Ajaran')
+                            ->required()
+                            ->maxLength(20)
+                            ->placeholder('2025/2026'),
+
+                        Forms\Components\TextInput::make('kelas')
+                            ->label('Kelas')
+                            ->required()
+                            ->placeholder("2A")
+                            ->maxLength(20),
+
+                        Forms\Components\TextInput::make('semester')
+                            ->label('Semester')
+                            ->required()
+                            ->placeholder("1")
+                            ->numeric()
+                            ->minValue(1)
+                            ->maxValue(14),
+
 
                         Forms\Components\TextInput::make('email')
                             ->label('Email')
@@ -158,29 +171,6 @@ class StudentProfileResource extends Resource
                             ->tel()
                             ->maxLength(20),
 
-                        Forms\Components\Select::make('program_studi')
-                            ->label('Program Studi')
-                            ->options([
-                                'ti'  => 'Teknik Informatika',
-                                'sib' => 'Sistem Informasi Bisnis',
-                            ])
-                            ->native(false)
-                            ->placeholder('Pilih Program Studi'),
-
-                        Forms\Components\TextInput::make('kelas')
-                            ->label('Kelas')
-                            ->maxLength(20),
-
-                        Forms\Components\TextInput::make('semester')
-                            ->label('Semester')
-                            ->numeric()
-                            ->minValue(1)
-                            ->maxValue(14),
-
-                        Forms\Components\TextInput::make('tahun_ajaran')
-                            ->label('Tahun Ajaran')
-                            ->maxLength(20)
-                            ->placeholder('2024/2025'),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),
@@ -188,16 +178,16 @@ class StudentProfileResource extends Resource
                 // ═══════════════════════════════════════
                 // 4. KEAHLIAN — full width
                 // ═══════════════════════════════════════
-                // Section::make('Keahlian')
-                //     ->description('Tambahkan skill atau kompetensi yang dimiliki mahasiswa.')
-                //     ->icon('heroicon-o-sparkles')
-                //     ->schema([
-                //         Forms\Components\TagsInput::make('skills')
-                //             ->label('Daftar Keahlian')
-                //             ->placeholder('Ketik skill lalu tekan Enter...')
-                //             ->columnSpanFull(),
-                //     ])
-                //     ->columnSpanFull(),
+                Section::make('Keahlian')
+                    ->description('Tambahkan skill atau kompetensi yang dimiliki mahasiswa.')
+                    ->icon('heroicon-o-sparkles')
+                    ->schema([
+                        Forms\Components\TagsInput::make('skills')
+                            ->label('Daftar Keahlian')
+                            ->placeholder('Ketik skill lalu tekan Enter...')
+                            ->columnSpanFull(),
+                    ])
+                    ->columnSpanFull(),
 
                 // ═══════════════════════════════════════
                 // 5. DOKUMEN MAGANG — full width
@@ -277,48 +267,21 @@ class StudentProfileResource extends Resource
                 Tables\Columns\TextColumn::make('nim')
                     ->label('NIM')
                     ->searchable()
-                    ->sortable()
                     ->copyable(),
 
                 Tables\Columns\TextColumn::make('full_name')
                     ->label('Nama Lengkap')
-                    ->searchable()
-                    ->sortable(),
+                    ->searchable(),
 
                 Tables\Columns\TextColumn::make('program_studi')
                     ->label('Program Studi')
                     ->searchable()
                     ->toggleable(),
-
-                Tables\Columns\TextColumn::make('kelas')
-                    ->label('Kelas')
-                    ->toggleable(),
-
                 Tables\Columns\TextColumn::make('semester')
-                    ->label('Semester')
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('user.role')
-                    ->label('Role')
-                    ->formatStateUsing(fn($state) => match ($state) {
-                        'student' => 'Mahasiswa',
-                        'supervisor' => 'Dosen Pembimbing',
-                        'intern_coordinator' => 'Koordinator',
-                        'admin' => 'Admin',
-                        default => $state ?? '-',
-                    })
-                    ->badge()
-                    ->color(fn($state) => match ($state) {
-                        'admin' => 'danger',
-                        'supervisor' => 'success',
-                        'intern_coordinator' => 'warning',
-                        default => 'primary',
-                    }),
-
+                    ->label('Semester'),
                 Tables\Columns\IconColumn::make('user.is_active')
                     ->label('Aktif')
                     ->boolean(),
-
                 Tables\Columns\TextColumn::make('email')
                     ->label('Email')
                     ->searchable()
@@ -333,7 +296,11 @@ class StudentProfileResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('program_studi')
                     ->label('Program Studi')
-                    ->options(fn() => StudentProfile::pluck('program_studi', 'program_studi')->filter()->unique()),
+                    ->options([
+                        'TI' => 'Teknik Informatika',
+                        'SIB' => 'Sistem Informasi Bisnis',
+                        'PPLS' => 'Pengembangan Piranti Lunak Situs',
+                    ]),
 
                 Tables\Filters\SelectFilter::make('semester')
                     ->label('Semester')
@@ -342,35 +309,43 @@ class StudentProfileResource extends Resource
                         ->sort()
                         ->mapWithKeys(fn($v) => [$v => "Semester $v"])),
             ])
+            ->headerActions([
+                Action::make('create')
+                    ->label('Tambah Data')
+                    ->icon('heroicon-o-plus')
+                    ->color('primary')
+                    ->url(route('filament.admin.resources.student-profiles.create')),
+            ])
             ->actions([
 
                 ViewAction::make(),
                 EditAction::make(),
-                // Action::make('reset_password')
-                //     ->label('Reset Password')
-                //     ->icon('heroicon-o-key')
-                //     ->color('warning')
-                //     ->requiresConfirmation()
-                //     ->modalHeading('Reset Password Mahasiswa')
-                //     ->modalDescription(fn($record) => "Password akun {$record->user?->username} akan di-reset ke password baru yang di-generate secara acak.")
-                //     ->action(function ($record) {
-                //         $newPassword = Str::random(12);
-                //         $record->user?->update(['password' => Hash::make($newPassword)]);
-                //         \Filament\Notifications\Notification::make()
-                //             ->title('Password Berhasil Direset')
-                //             ->body("Password baru: **{$newPassword}** — Harap catat dan berikan ke mahasiswa.")
-                //             ->warning()
-                //             ->persistent()
-                //             ->send();
-                //     }),
+                Action::make('reset_password')
+                    ->label('Reset Password')
+                    ->icon('heroicon-o-key')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->modalHeading('Reset Password Mahasiswa')
+                    ->modalDescription(fn($record) => "Password akun {$record->user?->username} akan di-reset ke password baru yang di-generate secara acak.")
+                    ->action(function ($record) {
+                        $newPassword = Str::random(12);
+                        $record->user?->update(['password' => Hash::make($newPassword)]);
+                        \Filament\Notifications\Notification::make()
+                            ->title('Password Berhasil Direset')
+                            ->body("Password baru: $newPassword — Harap catat dan berikan ke mahasiswa.")
+                            ->warning()
+                            ->persistent()
+                            ->send();
+                    }),
                 DeleteAction::make()
-            ])
+            ])->actionsColumnLabel("Aksi")
             ->bulkActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()->label('Hapus yang dipilih'),
                 ]),
             ])
             ->defaultSort('created_at', 'desc');
+
     }
 
     /**
@@ -380,7 +355,7 @@ class StudentProfileResource extends Resource
     public static function mutateFormDataBeforeCreate(array $data): array
     {
         $nim = $data['nim'];
-        $role = $data['role'] ?? 'student';
+        $role = 'student';
         $isActive = $data['is_active_user'] ?? true;
 
         $plainPassword = Str::random(12);

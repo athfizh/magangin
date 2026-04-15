@@ -114,10 +114,15 @@ class ProfileController extends Controller
         }
 
         // Update or Create
-        StudentProfile::updateOrCreate(
+        $profileRecord = StudentProfile::updateOrCreate(
             ['user_id' => $user->id],
             $validated
         );
+
+        // Jika admin mengubah NIM, sync username di tabel users
+        if ($isAdmin && isset($validated['nim']) && $profileRecord->wasChanged('nim')) {
+            $user->update(['username' => $validated['nim']]);
+        }
 
         return redirect()->route('profile.show')->with('success', 'Profil berhasil diperbarui.');
     }

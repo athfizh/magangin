@@ -11,7 +11,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Alias middleware untuk membatasi akses halaman publik (home, profile)
+        // hanya untuk guest dan role 'student'.
+        // Non-student yang sudah login akan diarahkan ke dashboard panel mereka.
+        $middleware->alias([
+            'student.only' => \App\Http\Middleware\RedirectNonStudentToDashboard::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
