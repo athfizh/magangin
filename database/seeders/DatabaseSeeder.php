@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
+use Database\Seeders\InternshipSeeder;
+use Database\Seeders\UserSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -18,30 +18,9 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'username' => 'student',
-            'password' => Hash::make('std123'),
-            'role' => 'student',
+        $this->call([
+            UserSeeder::class,
+            InternshipSeeder::class,
         ]);
-
-        User::factory()->create([
-            'username' => 'supervisor',
-            'password' => Hash::make('spv'),
-            'role' => 'supervisor',
-        ]);
-
-        User::factory()->create([
-            'username' => 'intern_coordinator',
-            'password' => Hash::make('ic'),
-            'role' => 'intern_coordinator',
-        ]);
-
-        User::factory()->create([
-            'username' => 'admin',
-            'password' => Hash::make('admin123'),
-            'role' => 'admin',
-        ]);
-
-        
     }
 }

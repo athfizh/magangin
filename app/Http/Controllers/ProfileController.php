@@ -51,8 +51,7 @@ class ProfileController extends Controller
                 'nim'            => 'required|string|unique:student_profiles,nim,' . $profileId,
                 'program_studi'  => 'nullable|string|max:255',
                 'kelas'          => 'nullable|string|max:20',
-                'semester'       => 'nullable|integer',
-                'tahun_ajaran'   => 'nullable|string|max:20',
+                'angkatan'       => 'nullable|integer|min:2000',
                 
                 'email'          => 'required|email|unique:student_profiles,email,' . $profileId,
                 'no_hp'          => 'nullable|string|max:255',

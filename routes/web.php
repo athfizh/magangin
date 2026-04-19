@@ -8,11 +8,12 @@ use App\Http\Controllers\ProfileController;
 | Web Routes
 */
 
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InternshipController;
+
 // Home / Landing Page
 // Middleware 'student.only': non-student yang sudah login diarahkan ke panel mereka.
-Route::get('/', function () {
-    return view('home');
-})->middleware('student.only')->name('home');
+Route::get('/', [HomeController::class, 'index'])->middleware('student.only')->name('home');
 
 // Authentication Routes (hanya untuk guest / belum login)
 Route::middleware('guest')->group(function () {
@@ -36,4 +37,7 @@ Route::middleware(['auth', 'student.only'])->group(function () {
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Internship Routes
+    Route::post('/vacancies/{vacancy}/apply', [InternshipController::class, 'apply'])->name('vacancies.apply');
 });

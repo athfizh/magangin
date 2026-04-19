@@ -55,7 +55,7 @@
                         <span class="w-[0.8px] h-4 rounded-full bg-slate-600"></span>
                         <span>{{ getJurusanName($profile->program_studi ?? '-') }}</span>
                         <span class="w-[0.8px] h-4 rounded-full bg-slate-600"></span>
-                        <span>{{ $profile->tahun_ajaran ?? 'Tahun Ajaran -' }}</span>
+                        <span>Angkatan {{ $profile->angkatan ?? '-' }}</span>
                     </div>
 
                     {{-- Actions --}}
@@ -143,9 +143,9 @@
                     </div>
                     <div
                         class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                        <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">Kelas & Tahun Ajaran</span>
+                        <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">Kelas & Angkatan</span>
                         <span class="flex-1 text-sm font-medium text-gray-900">{{ $profile->kelas ?? '-' }} &mdash;
-                            {{ $profile->tahun_ajaran ?? '-' }}</span>
+                            Angkatan {{ $profile->angkatan ?? '-' }} (Semester {{ $profile->semester ?? '-' }})</span>
                     </div>
                 </div>
 
