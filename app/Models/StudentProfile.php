@@ -33,8 +33,7 @@ class StudentProfile extends Model
         'no_hp',
         'program_studi',
         'kelas',
-        'semester',
-        'tahun_ajaran',
+        'angkatan',
         'photo_path',
         'cv_path',
         'khs_path',
@@ -45,6 +44,28 @@ class StudentProfile extends Model
         'kaggle_url',
         'skills'
     ];
+
+    /**
+     * Hitung semester secara dinamis berdasarkan angkatan.
+     *
+     * @return int|null
+     */
+    public function getSemesterAttribute(): ?int
+    {
+        if (!$this->angkatan) {
+            return null;
+        }
+
+        $currentYear = (int) date('Y');
+        $currentMonth = (int) date('n');
+        
+        $yearDiff = $currentYear - $this->angkatan;
+        
+        // Asumsi mulai kuliah bulan September (Bulan ke-9). Jika bulan saat ini >= 8, maka dihitung masuk semester ganjil tahun tersebut.
+        $semester = ($yearDiff * 2) + ($currentMonth >= 8 ? 1 : 0);
+
+        return max(1, $semester);
+    }
 
     /**
      * The attributes that should be cast.

@@ -159,40 +159,31 @@
                                 @error('kelas') <p class="text-red-500 text-[0.8rem] mt-1.5">{{ $message }}</p> @enderror
                             </div>
 
-                            {{-- Semester --}}
+                            {{-- Angkatan --}}
                             <div>
                                 <label
-                                    class="flex items-center gap-1.5 text-base font-normal text-slate-900 mb-2.5">Semester</label>
+                                    class="flex items-center gap-1.5 text-base font-normal text-slate-900 mb-2.5">Angkatan (Tahun Masuk)</label>
                                 @if($isStudent)
                                     <div
                                         class="px-4 py-2.5 border border-gray-200 rounded-lg bg-gray-100 text-sm text-slate-800 font-medium cursor-not-allowed">
-                                        {{ $profile->semester ?? '-' }}
+                                        {{ $profile->angkatan ?? '-' }}
                                     </div>
                                 @else
                                     <input
-                                        class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)] @error('semester') border-red-500 @enderror"
-                                        name="semester" type="number" value="{{ old('semester', $profile->semester ?? '') }}">
+                                        class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)] @error('angkatan') border-red-500 @enderror"
+                                        name="angkatan" type="number" placeholder="Contoh: 2022" value="{{ old('angkatan', $profile->angkatan ?? '') }}">
                                 @endif
-                                @error('semester') <p class="text-red-500 text-[0.8rem] mt-1.5">{{ $message }}</p> @enderror
+                                @error('angkatan') <p class="text-red-500 text-[0.8rem] mt-1.5">{{ $message }}</p> @enderror
                             </div>
 
-                            {{-- Tahun Ajaran --}}
+                            {{-- Semester Saat Ini (Otomatis) --}}
                             <div>
-                                <label class="flex items-center gap-1.5 text-base font-normal text-slate-900 mb-2.5">Tahun
-                                    Ajaran</label>
-                                @if($isStudent)
-                                    <div
-                                        class="px-4 py-2.5 border border-gray-200 rounded-lg bg-gray-100 text-sm text-slate-800 font-medium cursor-not-allowed">
-                                        {{ $profile->tahun_ajaran ?? '-' }}
-                                    </div>
-                                @else
-                                    <input
-                                        class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)] @error('tahun_ajaran') border-red-500 @enderror"
-                                        name="tahun_ajaran" type="text" placeholder="2024/2025"
-                                        value="{{ old('tahun_ajaran', $profile->tahun_ajaran ?? '') }}">
-                                @endif
-                                @error('tahun_ajaran') <p class="text-red-500 text-[0.8rem] mt-1.5">{{ $message }}</p>
-                                @enderror
+                                <label
+                                    class="flex items-center gap-1.5 text-base font-normal text-slate-900 mb-2.5">Semester Saat Ini</label>
+                                <div
+                                    class="px-4 py-2.5 border border-gray-200 rounded-lg bg-gray-100 text-sm text-slate-800 font-medium cursor-not-allowed">
+                                    {{ $profile->semester ?? '-' }} (Dihitung Otomatis)
+                                </div>
                             </div>
                         </div>
 

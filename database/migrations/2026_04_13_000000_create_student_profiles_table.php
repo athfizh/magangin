@@ -20,8 +20,7 @@ return new class extends Migration
             $table->string('no_hp')->nullable();
             $table->string('program_studi')->nullable();
             $table->string('kelas', 20)->nullable();
-            $table->integer('semester')->nullable();
-            $table->string('tahun_ajaran', 20)->nullable();
+            $table->year('angkatan')->nullable();
             $table->string('photo_path')->nullable();
             $table->string('cv_path')->nullable();
             $table->string('khs_path')->nullable();

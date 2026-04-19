@@ -139,25 +139,19 @@ class StudentProfileResource extends Resource
                             ->native(false)
                             ->placeholder('Pilih Program Studi'),
 
-                        Forms\Components\TextInput::make('tahun_ajaran')
-                            ->label('Tahun Ajaran')
-                            ->required()
-                            ->maxLength(20)
-                            ->placeholder('2025/2026'),
-
                         Forms\Components\TextInput::make('kelas')
                             ->label('Kelas')
                             ->required()
                             ->placeholder("2A")
                             ->maxLength(20),
 
-                        Forms\Components\TextInput::make('semester')
-                            ->label('Semester')
+                        Forms\Components\TextInput::make('angkatan')
+                            ->label('Angkatan (Tahun Masuk)')
                             ->required()
-                            ->placeholder("1")
                             ->numeric()
-                            ->minValue(1)
-                            ->maxValue(14),
+                            ->placeholder('Misal: 2022')
+                            ->minValue(2000)
+                            ->maxValue((int)date('Y') + 1),
 
 
                         Forms\Components\TextInput::make('email')
@@ -277,8 +271,9 @@ class StudentProfileResource extends Resource
                     ->label('Program Studi')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('semester')
-                    ->label('Semester'),
+                Tables\Columns\TextColumn::make('angkatan')
+                    ->label('Angkatan (Semester)')
+                    ->formatStateUsing(fn ($record) => $record->angkatan . ' (Smt ' . $record->semester . ')'),
                 Tables\Columns\IconColumn::make('user.is_active')
                     ->label('Aktif')
                     ->boolean(),
@@ -302,12 +297,12 @@ class StudentProfileResource extends Resource
                         'PPLS' => 'Pengembangan Piranti Lunak Situs',
                     ]),
 
-                Tables\Filters\SelectFilter::make('semester')
-                    ->label('Semester')
-                    ->options(fn() => StudentProfile::pluck('semester', 'semester')
+                Tables\Filters\SelectFilter::make('angkatan')
+                    ->label('Angkatan')
+                    ->options(fn() => StudentProfile::pluck('angkatan', 'angkatan')
                         ->filter()
                         ->sort()
-                        ->mapWithKeys(fn($v) => [$v => "Semester $v"])),
+                        ->mapWithKeys(fn($v) => [$v => "Angkatan $v"])),
             ])
             ->headerActions([
                 Action::make('create')
