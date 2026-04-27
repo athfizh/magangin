@@ -18,10 +18,14 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Illuminate\Support\Facades\Auth;
+use UnitEnum;
 
 class VacancyResource extends Resource
 {
     protected static ?string $model = Vacancy::class;
+    protected static string|UnitEnum|null $navigationGroup = 'Master Magang';
+
+    protected static ?int $navigationSort = 2;
 
     public static function getNavigationIcon(): string|\BackedEnum|null
     {
@@ -55,11 +59,11 @@ class VacancyResource extends Resource
                     ->icon('heroicon-o-building-office-2')
                     ->schema([
                         Forms\Components\Hidden::make('period_id')
-                            ->default(fn () => \App\Models\InternshipPeriod::where('is_active', true)->value('id')),
-                            
+                            ->default(fn() => \App\Models\InternshipPeriod::where('is_active', true)->value('id')),
+
                         Forms\Components\Placeholder::make('active_period')
                             ->label('Periode Magang')
-                            ->content(fn ($record) => $record && $record->internshipPeriod ? $record->internshipPeriod->name : (\App\Models\InternshipPeriod::where('is_active', true)->value('name') ?? 'Belum ada periode aktif'))
+                            ->content(fn($record) => $record && $record->internshipPeriod ? $record->internshipPeriod->name : (\App\Models\InternshipPeriod::where('is_active', true)->value('name') ?? 'Belum ada periode aktif'))
                             ->columnSpanFull(),
 
                         Forms\Components\TextInput::make('company_name')
@@ -138,7 +142,7 @@ class VacancyResource extends Resource
     {
         return $table
             // Default filter to only show vacancies created by the current coordinator
-            ->modifyQueryUsing(fn ($query) => $query->where('coordinator_id', Auth::id()))
+            ->modifyQueryUsing(fn($query) => $query->where('coordinator_id', Auth::id()))
             ->columns([
                 Tables\Columns\TextColumn::make('company_name')
                     ->label('Perusahaan')
@@ -190,7 +194,7 @@ class VacancyResource extends Resource
                     ->label('Tambah Lowongan')
                     ->icon('heroicon-o-plus')
                     ->color('primary')
-                    ->url(fn (): string => static::getUrl('create')),
+                    ->url(fn(): string => static::getUrl('create')),
             ])
             ->actions([
                 ViewAction::make(),

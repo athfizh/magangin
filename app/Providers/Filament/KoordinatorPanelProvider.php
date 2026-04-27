@@ -21,6 +21,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Filament\Actions\Action;
 
 class KoordinatorPanelProvider extends PanelProvider
 {
@@ -58,6 +59,12 @@ class KoordinatorPanelProvider extends PanelProvider
             ->authMiddleware([
                 FilamentAuthenticate::class,
                 EnsureRole::class . ':intern_coordinator',
-            ]);
+            ])->userMenuItems([
+                    Action::make('switch_to_dosen')
+                        ->label('Masuk Panel Dosen')
+                        ->url('/dosen')
+                        ->icon('heroicon-o-academic-cap')
+                        ->visible(fn(): bool => auth()->user()->dosen()->exists()),
+                ]);
     }
 }

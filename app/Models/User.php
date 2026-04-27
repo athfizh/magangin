@@ -27,17 +27,17 @@ class User extends Authenticatable implements FilamentUser, HasName
      */
     public function canAccessPanel(\Filament\Panel $panel): bool
     {
-        if (! $this->is_active) {
+        if (!$this->is_active) {
             return false;
         }
 
         // Map panel ID → allowed role value in DB
-        return match($panel->getId()) {
-            'admin'       => $this->role === 'admin',
-            'dosen'       => $this->role === 'supervisor',           // panel: dosen, role: supervisor
-            'koordinator' => $this->role === 'intern_coordinator',   // panel: koordinator, role: intern_coordinator
-            'student'     => $this->role === 'student',
-            default       => false,
+        return match ($panel->getId()) {
+            'admin' => $this->role === 'admin',
+            'dosen' => in_array($this->role, ['supervisor', 'intern_coordinator']),
+            'koordinator' => $this->role === 'intern_coordinator',
+            'student' => $this->role === 'student',
+            default => false,
         };
     }
 
@@ -70,5 +70,21 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function studentProfile()
     {
         return $this->hasOne(StudentProfile::class);
+    }
+
+    /**
+     * Get the dosen profile associated with the user (supervisor).
+     */
+    public function dosen()
+    {
+        return $this->hasOne(Dosen::class);
+    }
+
+    /**
+     * Get the internship applications associated with the user (student).
+     */
+    public function internshipApplications()
+    {
+        return $this->hasMany(InternshipApplication::class, 'student_id');
     }
 }

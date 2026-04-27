@@ -8,18 +8,38 @@ use App\Models\StudentProfile;
 
 class ProfileController extends Controller
 {
-    // Reminder: Make sure to run `php artisan storage:link` to make the public storage accessible!
 
     /**
      * Display the user's profile.
      */
-    public function show()
+    public function show(Request $request)
     {
         $user = auth()->user();
         $profile = $user->studentProfile;
         $isStudent = ($user->role === 'student');
 
-        return view('profile', compact('user', 'profile', 'isStudent'));
+        $tab = $request->query('tab', 'ringkasan');
+        
+        $applications = [];
+        $periods = [];
+
+        if ($tab === 'status') {
+            $query = $user->internshipApplications()->with(['vacancy', 'internshipPeriod', 'lecturer']);
+            if ($request->filled('filter_status')) {
+                $query->where('status', $request->filter_status);
+            }
+            if ($request->filled('period_id')) {
+                $query->where('period_id', $request->period_id);
+            }
+            $applications = $query->orderBy('created_at', 'desc')->get();
+            $periods = \App\Models\InternshipPeriod::orderBy('start_date', 'desc')->get();
+        }
+
+        if ($tab === 'logbooks') {
+            $periods = \App\Models\InternshipPeriod::orderBy('start_date', 'desc')->get();
+        }
+
+        return view('profile.index', compact('user', 'profile', 'isStudent', 'tab', 'applications', 'periods'));
     }
 
     /**
@@ -31,7 +51,7 @@ class ProfileController extends Controller
         $profile = $user->studentProfile;
         $isStudent = ($user->role === 'student');
 
-        return view('edit', compact('user', 'profile', 'isStudent'));
+        return view('profile.edit', compact('user', 'profile', 'isStudent'));
     }
 
     /**
@@ -141,5 +161,13 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('profile.show')->with('success', 'Profil berhasil dihapus.');
+    }
+
+    /**
+     * Show the form for creating a new logbook.
+     */
+    public function createLogbook()
+    {
+        return view('profile.create-logbook');
     }
 }

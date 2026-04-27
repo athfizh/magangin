@@ -51,7 +51,6 @@ class EnsureRole
         }
 
         // Role tidak sesuai panel ini → redirect ke dashboard panel yang benar
-        // (user sudah login, tapi mencoba akses panel yang salah)
         if (!in_array($user->role, $roles, true)) {
             return $this->redirectToDashboard($user->role);
         }
@@ -73,7 +72,7 @@ class EnsureRole
             'admin'              => redirect('/admin'),
             'supervisor'         => redirect('/dosen'),
             'intern_coordinator' => redirect('/koordinator'),
-            default              => redirect('/profile'), // student → profile page
+            default              => redirect('/profile'), 
         };
     }
 }
