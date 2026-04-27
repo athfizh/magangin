@@ -19,10 +19,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
+use UnitEnum;
 
 class InternshipApplicationResource extends Resource
 {
     protected static ?string $model = InternshipApplication::class;
+    protected static string|UnitEnum|null $navigationGroup = 'Master Magang';
+
+    protected static ?int $navigationSort = 1;
 
     public static function getNavigationIcon(): string|\BackedEnum|null
     {
@@ -57,27 +61,27 @@ class InternshipApplicationResource extends Resource
                     ->schema([
                         Forms\Components\Placeholder::make('active_period')
                             ->label('Periode Magang')
-                            ->content(fn ($record) => $record && $record->internshipPeriod ? $record->internshipPeriod->name : (\App\Models\InternshipPeriod::where('is_active', true)->value('name') ?? 'Belum ada periode aktif'))
+                            ->content(fn($record) => $record && $record->internshipPeriod ? $record->internshipPeriod->name : (\App\Models\InternshipPeriod::where('is_active', true)->value('name') ?? 'Belum ada periode aktif'))
                             ->columnSpanFull(),
 
                         Forms\Components\Placeholder::make('student_name')
                             ->label('Nama Mahasiswa')
-                            ->content(fn ($record) => $record?->student?->studentProfile?->full_name ?? '-')
+                            ->content(fn($record) => $record?->student?->studentProfile?->full_name ?? '-')
                             ->columnSpan(1),
 
                         Forms\Components\Placeholder::make('student_nim')
                             ->label('NIM')
-                            ->content(fn ($record) => $record?->student?->username ?? '-')
+                            ->content(fn($record) => $record?->student?->username ?? '-')
                             ->columnSpan(1),
 
                         Forms\Components\Placeholder::make('student_email')
                             ->label('Email Mahasiswa')
-                            ->content(fn ($record) => $record?->student?->studentProfile?->email ?? '-')
+                            ->content(fn($record) => $record?->student?->studentProfile?->email ?? '-')
                             ->columnSpan(1),
 
                         Forms\Components\Placeholder::make('student_hp')
                             ->label('Nomor WhatsApp / HP')
-                            ->content(fn ($record) => $record?->student?->studentProfile?->no_hp ?? '-')
+                            ->content(fn($record) => $record?->student?->studentProfile?->no_hp ?? '-')
                             ->columnSpan(1),
 
                         Forms\Components\Placeholder::make('student_prodi')
@@ -90,12 +94,17 @@ class InternshipApplicationResource extends Resource
 
                         Forms\Components\Placeholder::make('vacancy_company')
                             ->label('Perusahaan / Instansi')
-                            ->content(fn ($record) => $record?->vacancy?->company_name ?? '-')
+                            ->content(fn($record) => $record?->vacancy?->company_name ?? '-')
                             ->columnSpan(1),
-                            
+
+                        Forms\Components\Placeholder::make('position')
+                            ->label('Posisi yang Dilamar')
+                            ->content(fn($record) => $record?->position ?? '-')
+                            ->columnSpan(1),
+
                         Forms\Components\Placeholder::make('applied_at_info')
                             ->label('Tanggal Mendaftar')
-                            ->content(fn ($record) => $record?->applied_at ? $record->applied_at->format('d M Y, H:i') : '-')
+                            ->content(fn($record) => $record?->applied_at ? $record->applied_at->format('d M Y, H:i') : '-')
                             ->columnSpan(1),
                     ])
                     ->columns(2)
@@ -110,7 +119,7 @@ class InternshipApplicationResource extends Resource
                     ->schema([
                         Forms\Components\Placeholder::make('skills')
                             ->label('Keahlian (Skills)')
-                            ->content(fn ($record) => $record?->student?->studentProfile?->skills ? implode(', ', $record->student->studentProfile->skills) : '-')
+                            ->content(fn($record) => $record?->student?->studentProfile?->skills ? implode(', ', $record->student->studentProfile->skills) : '-')
                             ->columnSpanFull(),
 
                         Forms\Components\Placeholder::make('portofolio_url')
@@ -171,13 +180,35 @@ class InternshipApplicationResource extends Resource
 
                         Forms\Components\Select::make('lecturer_id')
                             ->label('Dosen Pembimbing')
-                            ->options(Dosen::pluck('full_name', 'id'))
+                            ->placeholder('Cari nama atau NIP dosen...')
                             ->searchable()
-                            ->placeholder('Pilih Dosen Pembimbing...')
+                            ->getSearchResultsUsing(function (string $search): array {
+                                return Dosen::where(function (Builder $q) use ($search) {
+                                    $q->where('full_name', 'like', "%{$search}%")
+                                        ->orWhere('nip', 'like', "%{$search}%");
+                                })
+                                    ->orderBy('program_studi')
+                                    ->orderBy('full_name')
+                                    ->get()
+                                    ->mapWithKeys(fn(Dosen $d) => [
+                                        $d->id => "{$d->full_name} — {$d->program_studi} (sisa {$d->quota} slot)",
+                                    ])
+                                    ->toArray();
+                            })
+                            ->getOptionLabelUsing(
+                                fn($value): ?string => Dosen::find($value)
+                                ? Dosen::find($value)->full_name . ' — ' . Dosen::find($value)->program_studi
+                                : null
+                            )
                             // Hanya tampil jika status accepted
-                            ->visible(fn (Get $get) => $get('status') === 'accepted')
+                            ->visible(fn(Get $get) => $get('status') === 'accepted')
                             // Wajib diisi jika status accepted
-                            ->required(fn (Get $get) => $get('status') === 'accepted')
+                            ->required(fn(Get $get) => $get('status') === 'accepted')
+                            ->helperText(
+                                fn($state) => $state
+                                ? (fn(Dosen $d) => "Sisa kuota: {$d->quota} slot | Prodi: {$d->program_studi} | NIP: {$d->nip}")(Dosen::find($state))
+                                : 'Ketik nama atau NIP untuk mencari dosen pembimbing.'
+                            )
                             ->columnSpanFull(),
 
                         Forms\Components\Textarea::make('notes')
@@ -195,7 +226,7 @@ class InternshipApplicationResource extends Resource
     {
         return $table
             // Filter: Hanya tampilkan aplikasi untuk lowongan milik koordinator ini
-            ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('vacancy', function (Builder $q) {
+            ->modifyQueryUsing(fn(Builder $query) => $query->whereHas('vacancy', function (Builder $q) {
                 $q->where('coordinator_id', Auth::id());
             }))
             ->columns([
@@ -208,16 +239,17 @@ class InternshipApplicationResource extends Resource
                 Tables\Columns\TextColumn::make('vacancy.company_name')
                     ->label('Lowongan')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->description(fn($record) => $record?->position ? 'Posisi: ' . $record->position : ''),
 
                 Tables\Columns\BadgeColumn::make('status')
                     ->label('Status')
                     ->colors([
                         'warning' => 'pending',
                         'success' => 'accepted',
-                        'danger'  => 'rejected',
+                        'danger' => 'rejected',
                     ])
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
                         'pending' => 'Pending',
                         'accepted' => 'Diterima',
                         'rejected' => 'Ditolak',
@@ -255,8 +287,8 @@ class InternshipApplicationResource extends Resource
     {
         return [
             'index' => Pages\ListInternshipApplications::route('/'),
-            'view'  => Pages\ViewInternshipApplication::route('/{record}'),
-            'edit'  => Pages\EditInternshipApplication::route('/{record}/edit'),
+            'view' => Pages\ViewInternshipApplication::route('/{record}'),
+            'edit' => Pages\EditInternshipApplication::route('/{record}/edit'),
         ];
     }
 }

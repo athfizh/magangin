@@ -9,6 +9,33 @@ use Illuminate\Http\Request;
 class InternshipController extends Controller
 {
     /**
+     * Tampilkan halaman detail lowongan magang.
+     *
+     * @param  Vacancy  $vacancy
+     * @return \Illuminate\View\View
+     */
+    public function show(Vacancy $vacancy)
+    {
+        $profile     = null;
+        $existingApp = null;
+        $hasApplied  = false;
+
+        if (auth()->check() && auth()->user()->role === 'student') {
+            $profile = auth()->user()->studentProfile;
+
+            $existingApp = InternshipApplication::where('student_id', auth()->id())
+                ->whereIn('status', ['pending', 'accepted'])
+                ->first();
+
+            $hasApplied = InternshipApplication::where('student_id', auth()->id())
+                ->where('vacancy_id', $vacancy->id)
+                ->exists();
+        }
+
+        return view('vacancy-detail', compact('vacancy', 'profile', 'existingApp', 'hasApplied'));
+    }
+
+    /**
      * Proses mendaftar magang.
      */
     public function apply(Request $request, Vacancy $vacancy)
@@ -18,6 +45,16 @@ class InternshipController extends Controller
             return back()->with('error', 'Hanya mahasiswa yang dapat melamar.');
         }
 
+        $request->validate([
+            'position' => 'required|string',
+        ], [
+            'position.required' => 'Silakan pilih posisi yang ingin Anda lamar.'
+        ]);
+
+        if (!in_array($request->position, $vacancy->position ?? [])) {
+            return redirect()->route('vacancies.show', $vacancy)->with('error', 'Posisi yang Anda pilih tidak valid atau tidak tersedia.');
+        }
+
         $user = auth()->user();
         $userId = $user->id;
 
@@ -25,7 +62,7 @@ class InternshipController extends Controller
         $profile = $user->studentProfile;
 
         if (!$profile) {
-            return redirect(url()->previous() . '#lowongan')->with('error', 'Anda harus melengkapi profil terlebih dahulu sebelum dapat melamar magang. Silakan melengkapi data di halaman Profil.');
+            return redirect()->route('vacancies.show', $vacancy)->with('error', 'Anda harus melengkapi profil terlebih dahulu sebelum dapat melamar magang. Silakan melengkapi data di halaman Profil.');
         }
 
         $isPersonalInfoComplete = !empty($profile->full_name) &&
@@ -41,7 +78,7 @@ class InternshipController extends Controller
         $isPortfolioComplete = !empty($profile->portofolio_url);
 
         if (!$isPersonalInfoComplete || !$isDocumentsComplete || !$isSkillsComplete || !$isPortfolioComplete) {
-            return redirect(url()->previous() . '#lowongan')->with('error', 'Profil Anda belum lengkap. Informasi pribadi, dokumen wajib (CV & KHS), keahlian, dan link portofolio wajib diisi sebelum melamar magang.');
+            return redirect()->route('vacancies.show', $vacancy)->with('error', 'Profil Anda belum lengkap. Informasi pribadi, dokumen wajib (CV & KHS), keahlian, dan link portofolio wajib diisi sebelum melamar magang.');
         }
         // 1. Cek apakah mahasiswa masih memiliki lamaran yang pending atau accepted
         $existingApp = InternshipApplication::where('student_id', $userId)
@@ -49,21 +86,23 @@ class InternshipController extends Controller
             ->first();
 
         if ($existingApp) {
-            return redirect(url()->previous() . '#lowongan')->with('error', 'Anda masih memiliki lamaran yang sedang diproses atau sudah diterima. Anda baru bisa melamar ke tempat lain jika status pendaftaran sebelumnya Ditolak.');
+            return redirect()->route('vacancies.show', $vacancy)->with('error', 'Anda masih memiliki lamaran yang sedang diproses atau sudah diterima. Anda baru bisa melamar ke tempat lain jika status pendaftaran sebelumnya Ditolak.');
         }
 
         // 2. Cek apakah vacancy masih aktif
         if (!$vacancy->is_active || $vacancy->end_date < now()->startOfDay()) {
-            return redirect(url()->previous() . '#lowongan')->with('error', 'Mohon maaf, lowongan ini sudah ditutup atau tidak aktif.');
+            return redirect()->route('vacancies.show', $vacancy)->with('error', 'Mohon maaf, lowongan ini sudah ditutup atau tidak aktif.');
         }
 
         // Buat aplikasi baru
         InternshipApplication::create([
             'student_id' => $userId,
             'vacancy_id' => $vacancy->id,
-            'status' => 'pending',
+            'period_id'  => $vacancy->period_id ?? \App\Models\InternshipPeriod::where('is_active', true)->value('id'),
+            'position'   => $request->position,
+            'status'     => 'pending',
         ]);
 
-        return redirect(url()->previous() . '#lowongan')->with('success', 'Berhasil melamar ke ' . $vacancy->company_name . '!');
+        return redirect()->route('vacancies.show', $vacancy)->with('success', 'Berhasil melamar ke ' . $vacancy->company_name . '!');
     }
 }

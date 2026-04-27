@@ -29,4 +29,8 @@ class Dosen extends Model
     {
         return $this->hasMany(InternshipApplication::class, 'lecturer_id');
     }
+
+    
+    
+
 }
