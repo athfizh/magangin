@@ -144,6 +144,7 @@ class DosenResource extends Resource
                         Forms\Components\TextInput::make('nip')
                             ->label('NIP')
                             ->required()
+                            ->numeric()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50)
                             ->placeholder('Masukkan NIP dosen')
@@ -195,10 +196,22 @@ class DosenResource extends Resource
                             ->label('Daftar Keahlian')
                             ->placeholder('Ketik skill lalu tekan Enter...')
                             ->suggestions([
-                                'PHP', 'Python', 'Java', 'JavaScript', 'C++', 'C#',
-                                'Laravel', 'React', 'Vue', 'Machine Learning',
-                                'Data Science', 'Mobile Development', 'Cloud Computing',
-                                'Cyber Security', 'UI/UX Design', 'Database',
+                                'PHP',
+                                'Python',
+                                'Java',
+                                'JavaScript',
+                                'C++',
+                                'C#',
+                                'Laravel',
+                                'React',
+                                'Vue',
+                                'Machine Learning',
+                                'Data Science',
+                                'Mobile Development',
+                                'Cloud Computing',
+                                'Cyber Security',
+                                'UI/UX Design',
+                                'Database',
                             ])
                             ->columnSpanFull(),
                     ])
@@ -267,6 +280,7 @@ class DosenResource extends Resource
                     ->color('primary')
                     ->url(fn() => static::getUrl('create')),
             ])
+            // fitur reset password dosen (lupa dipush terpisah)
             ->actions([
                 ViewAction::make(),
                 EditAction::make(),
@@ -292,6 +306,7 @@ class DosenResource extends Resource
                             ->persistent()
                             ->send();
                     }),
+                // fitur reset pass dosen selesai (lupa dipush terpisah)
                 DeleteAction::make()
                     ->modalHeading('Hapus Dosen Pembimbing')
                     ->modalDescription(fn($record) => "Apakah Anda yakin ingin menghapus data dosen {$record->full_name} (NIP: {$record->nip})? Tindakan ini tidak dapat dibatalkan.")
