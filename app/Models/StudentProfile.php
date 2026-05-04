@@ -18,7 +18,7 @@ class StudentProfile extends Model
      *
      * @var array<string>
      */
-    protected const FILE_FIELDS = ['photo_path', 'cv_path', 'khs_path'];
+    protected const FILE_FIELDS = ['photo_path', 'cv_path', 'khs_path', 'signature_path'];
 
     /**
      * The attributes that are mass assignable.
@@ -42,7 +42,8 @@ class StudentProfile extends Model
         'github_url',
         'dribbble_url',
         'kaggle_url',
-        'skills'
+        'skills',
+        'signature_path',
     ];
 
     /**

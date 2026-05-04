@@ -14,7 +14,9 @@
             <div class="max-w-3xl mx-auto">
 
                 <!-- Breadcrumb -->
-                <p class="text-sm text-slate-500 mb-10"><a href="{{ route('profile.show') }}" class="hover:underline hover:text-slate-900">Profile</a> / <span class="text-slate-900">Edit Profile</span></p>
+                <p class="text-sm text-slate-500 mb-10"><a href="{{ route('profile.show') }}"
+                        class="hover:underline hover:text-slate-900">Profile</a> / <span class="text-slate-900">Edit
+                        Profile</span></p>
 
                 @if(session('success'))
                     <div class="flex items-start gap-2.5 px-4 py-3.5 rounded-[10px] text-[13.5px] font-medium leading-[1.55] bg-green-50 text-green-800 border border-green-300 mb-7"
@@ -162,7 +164,8 @@
                             {{-- Angkatan --}}
                             <div>
                                 <label
-                                    class="flex items-center gap-1.5 text-base font-normal text-slate-900 mb-2.5">Angkatan (Tahun Masuk)</label>
+                                    class="flex items-center gap-1.5 text-base font-normal text-slate-900 mb-2.5">Angkatan
+                                    (Tahun Masuk)</label>
                                 @if($isStudent)
                                     <div
                                         class="px-4 py-2.5 border border-gray-200 rounded-lg bg-gray-100 text-sm text-slate-800 font-medium cursor-not-allowed">
@@ -171,7 +174,8 @@
                                 @else
                                     <input
                                         class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)] @error('angkatan') border-red-500 @enderror"
-                                        name="angkatan" type="number" placeholder="Contoh: 2022" value="{{ old('angkatan', $profile->angkatan ?? '') }}">
+                                        name="angkatan" type="number" placeholder="Contoh: 2022"
+                                        value="{{ old('angkatan', $profile->angkatan ?? '') }}">
                                 @endif
                                 @error('angkatan') <p class="text-red-500 text-[0.8rem] mt-1.5">{{ $message }}</p> @enderror
                             </div>
@@ -179,7 +183,8 @@
                             {{-- Semester Saat Ini (Otomatis) --}}
                             <div>
                                 <label
-                                    class="flex items-center gap-1.5 text-base font-normal text-slate-900 mb-2.5">Semester Saat Ini</label>
+                                    class="flex items-center gap-1.5 text-base font-normal text-slate-900 mb-2.5">Semester
+                                    Saat Ini</label>
                                 <div
                                     class="px-4 py-2.5 border border-gray-200 rounded-lg bg-gray-100 text-sm text-slate-800 font-medium cursor-not-allowed">
                                     {{ $profile->semester ?? '-' }} (Dihitung Otomatis)
@@ -215,9 +220,88 @@
                         </div>
                     </div>
 
-                    {{-- ══════════════════════
-                    KEAHLIAN (SKILLS)
-                    ══════════════════════ --}}
+                    <!-- SIGNATURE -->
+                    <div class="mb-10 pb-15 border-b border-gray-200">
+                        <h2 class="text-lg font-medium uppercase text-slate-900 mb-[18px]">TANDA TANGAN</h2>
+
+                        {{-- Preview & trigger --}}
+                        <div class="flex items-center gap-4 mb-3">
+                            <div class="w-64 h-28 border border-gray-300 rounded-md bg-background flex items-center justify-center "
+                                id="signaturePreview">
+                                <span class="text-xs text-gray-500 {{ $profile->signature_path ? 'hidden' : '' }}"
+                                    id="signaturePlaceholder">Belum ada tanda tangan</span>
+                                <img id="signaturePreviewImg"
+                                    src="{{ $profile->signature_path ? Storage::url($profile->signature_path) : '' }}"
+                                    alt="Tanda tangan"
+                                    class="{{ $profile->signature_path ? '' : 'hidden' }} w-full h-full object-contain p-1">
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <button type="button" id="openSignatureModal"
+                                    class="hover:underline cursor-pointer text-sm font-medium text-slate-900 flex items-center gap-2">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 20h9" />
+                                        <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                    </svg>
+                                    Buat Tanda Tangan
+                                </button>
+                            </div>
+                        </div>
+                        <input type="hidden" name="signature_data" id="signatureData">
+                        <small class="text-gray-400">Klik tombol "Buat Tanda Tangan"
+                            untuk membuat tanda tangan digital</small>
+
+                    </div>
+
+                    {{-- ── SIGNATURE MODAL ── --}}
+                    <div id="signatureModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+                        <div class="bg-white rounded-xl shadow-xl w-full max-w-xl">
+
+                            {{-- Modal Header --}}
+                            <div class="flex items-center justify-between px-6 py-4">
+                                <h3 class="text-base font-medium text-gray-700">Tanda Tangan Digital</h3>
+                                <button type="button" id="closeSignatureModal"
+                                    class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-slate-700 transition">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            {{-- Modal Body --}}
+                            <div class="px-6 py-5">
+                                <p class="text-xs text-gray-500 mb-3">Tanda tangani di area bawah ini menggunakan mouse
+                                    atau jari.</p>
+                                <div class="border border-gray-200 rounded-xl overflow-hidden bg-gray-50 relative">
+                                    <canvas id="signatureCanvas" class="w-full touch-none cursor-crosshair"
+                                        height="180"></canvas>
+                                </div>
+                            </div>
+
+                            {{-- Modal Footer --}}
+                            <div class="flex items-center justify-between px-6 pb-5">
+                                <button type="button" id="clearCanvasBtn"
+                                    class="px-4 py-2 text-sm font-medium text-slate-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                                    Ulangi
+                                </button>
+                                <div class="flex gap-2.5">
+                                    <button type="button" id="cancelSignatureModal"
+                                        class="px-4 py-2 text-sm font-medium text-slate-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                                        Batal
+                                    </button>
+                                    <button type="button" id="saveSignatureBtn"
+                                        class="px-5 py-2 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition">
+                                        Simpan Tanda Tangan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- KEAHLIAN (SKILLS) -->
                     <div class="mb-10 pb-5 border-b border-gray-200">
                         <h2 class="text-lg font-medium uppercase text-slate-900 mb-[18px]">KEAHLIAN</h2>
 
@@ -246,9 +330,7 @@
                         </div>
                     </div>
 
-                    {{-- ══════════════════════
-                    DOKUMEN MAGANG
-                    ══════════════════════ --}}
+                    <!-- DOKUMEN MAGANG -->
                     <div class="mb-10 pb-5 border-b border-gray-200">
                         <h2 class="text-lg font-medium uppercase text-slate-900 mb-[18px]">DOKUMEN MAGANG</h2>
 
@@ -517,9 +599,82 @@
 @endsection
 
 @push('scripts')
+    <script src="
+                                                                            https://cdn.jsdelivr.net/npm/signature_pad@5.1.3/dist/signature_pad.umd.min.js
+                                                                            "></script>
+
     <script>
         (function () {
             'use strict';
+
+            const modal = document.getElementById('signatureModal');
+            const openBtn = document.getElementById('openSignatureModal');
+            const closeBtn = document.getElementById('closeSignatureModal');
+            const cancelBtn = document.getElementById('cancelSignatureModal');
+            const clearBtn = document.getElementById('clearCanvasBtn');
+            const saveBtn = document.getElementById('saveSignatureBtn');
+            const canvas = document.getElementById('signatureCanvas');
+            const hiddenInput = document.getElementById('signatureData');
+            const previewImg = document.getElementById('signaturePreviewImg');
+            const placeholder = document.getElementById('signaturePlaceholder');
+
+            const pad = new SignaturePad(canvas, {
+                penColor: '#1e293b',
+                minWidth: 1,
+                maxWidth: 2.5,
+            });
+
+            function resizeCanvas() {
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                const w = canvas.offsetWidth;
+                canvas.width = w * ratio;
+                canvas.height = 180 * ratio;
+                canvas.getContext('2d').scale(ratio, ratio);
+                pad.clear();
+            }
+
+            function openModal() {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(resizeCanvas, 50); // wait for modal to be visible
+            }
+
+            function closeModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            openBtn.addEventListener('click', openModal);
+            closeBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+
+            // Close on backdrop click
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+
+            // Close on Escape key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeModal();
+            });
+
+            clearBtn.addEventListener('click', () => pad.clear());
+
+            saveBtn.addEventListener('click', function () {
+                if (pad.isEmpty()) {
+                    alert('Tanda tangan tidak boleh kosong.');
+                    return;
+                }
+                const dataUrl = pad.toDataURL('image/png');
+                hiddenInput.value = dataUrl;
+
+                // Update preview
+                previewImg.src = dataUrl;
+                previewImg.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+
+                closeModal();
+            });
 
             /* ── Avatar preview ── */
             const photoInput = document.getElementById('fotoProfilInput');
@@ -616,9 +771,9 @@
                     const badge = document.createElement('span');
                     badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 text-sm font-semibold rounded-lg border border-blue-200 transition-all hover:bg-red-50 hover:text-red-600 hover:border-red-100 cursor-pointer';
                     badge.innerHTML = `
-                                                            ${skill}
-                                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                                                        `;
+                                                                                                                                ${skill}
+                                                                                                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                                                                                                            `;
                     badge.title = 'Klik untuk menghapus';
                     badge.onclick = () => { skills.splice(index, 1); renderSkills(); };
                     skillsContainer.appendChild(badge);

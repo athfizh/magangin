@@ -1,6 +1,24 @@
 @extends('layouts.main')
 @section('title', 'Buat Logbook Magang')
 
+@php
+
+    function getJurusanName($name): string
+    {
+        switch ($name) {
+            case "TI":
+                return "Teknik Informatika";
+            case "SI":
+                return "Sistem Informasi";
+            case "MI":
+                return "Manajemen Informatika";
+            default:
+                return "-";
+        }
+    }
+
+@endphp
+
 @section('content')
     <div class="bg-background py-8">
         <div class="max-w-[1200px] mx-auto px-6">
@@ -19,7 +37,16 @@
             </div>
 
 
-            <form action="#" method="POST" id="logbookForm">
+            @if(session('error'))
+                <div class="mb-6 flex items-start gap-3 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+                    <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div>{{ session('error') }}</div>
+                </div>
+            @endif
+
+            <form action="{{ route('profile.logbooks.store') }}" method="POST" id="logbookForm">
                 @csrf
 
                 {{-- SECTION 1: Informasi Dasar --}}
@@ -31,12 +58,31 @@
 
                 <div class="p-6 border-l border-gray-200 border-r border-b rounded-b-lg">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Judul Logbook <span
+                        <div class="md:col-span-2 flex gap-x-5">
+                            <div class="w-full">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nama <span></label>
+                                <input type="text" name="name" value="{{ $profile->full_name }}" disabled
+                                    class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg cursor-not-allowed bg-gray-50 text-gray-900 outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)]">
+                            </div>
+                            <div class="w-full">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">NIM <span></label>
+                                <input type="text" name="name" value="{{ $profile->nim }}" disabled
+                                    class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg cursor-not-allowed bg-gray-50 text-gray-900 outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)]">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Program Studi <span
                                     class="text-red-500">*</span></label>
-                            <input type="text" name="title" placeholder="Contoh: Laporan Minggu Ke-1 (Pengenalan Sistem)"
-                                required
-                                class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)]">
+                            <input type="text" name="name" value="{{ getJurusanName($profile->program_studi) }}" disabled
+                                class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg cursor-not-allowed bg-gray-50 text-gray-900 outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)]">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Mitra <span
+                                    class="text-red-500">*</span></label>
+                            <input type="text" name="name" value="{{ $vacancy->company_name }}" disabled
+                                class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg cursor-not-allowed bg-gray-50 text-gray-900 outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)]">
                         </div>
 
                         <div>
@@ -60,14 +106,13 @@
                                 <span class="w-2 h-2 rounded-full bg-gray-400"></span> Draft
                             </div>
                             <input type="hidden" name="status" value="draft">
-                            <p class="text-xs text-gray-400 mt-1.5">Logbook baru akan selalu disimpan sebagai Draft
-                                terlebih dahulu.</p>
                         </div>
                     </div>
                 </div>
 
                 {{-- SECTION 2: Daftar Aktivitas --}}
-                <div class="mt-10 flex items-center justify-between gap-4 bg-gray-50 p-6 border rounded-t-lg border-gray-200">
+                <div
+                    class="mt-10 flex items-center justify-between gap-4 bg-gray-50 p-6 border rounded-t-lg border-gray-200">
                     <div class="flex items-center gap-3">
                         <div
                             class="flex items-center justify-center w-8 h-8 rounded-md bg-blue-100 text-blue-600 font-bold">
@@ -88,9 +133,10 @@
                         <table class="w-full text-left border-collapse" id="activitiesTable">
                             <thead>
                                 <tr class="bg-gray-50 text-sm text-gray-500 border-b border-gray-200">
-                                    <th class="px-4 py-3 font-medium w-48">Tanggal</th>
-                                    <th class="px-4 py-3 font-medium min-w-[300px]">Deskripsi Aktivitas</th>
-                                    <th class="px-4 py-3 font-medium w-64">Tech Stack / Tools</th>
+                                    <th class="px-4 py-3 font-medium w-52">Hari, Tanggal</th>
+                                    <th class="px-4 py-3 font-medium w-32">Jam Masuk</th>
+                                    <th class="px-4 py-3 font-medium w-32">Jam Pulang</th>
+                                    <th class="px-4 py-3 font-medium w-64">Deskripsi Aktivitas</th>
                                     <th class="px-4 py-3 font-medium w-16 text-center">Aksi</th>
                                 </tr>
                             </thead>
@@ -102,13 +148,16 @@
                                             class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
                                     </td>
                                     <td class="px-4 py-3 align-top">
-                                        <textarea name="activities[0][description]" rows="2"
-                                            placeholder="Jelaskan apa yang Anda kerjakan..." required
-                                            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 resize-y"></textarea>
+                                        <input type="time" name="activities[0][start_time]" required
+                                            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
                                     </td>
                                     <td class="px-4 py-3 align-top">
-                                        <input type="text" name="activities[0][tech_stack]"
-                                            placeholder="Contoh: Laravel, Vue, Figma"
+                                        <input type="time" name="activities[0][end_time]" required
+                                            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                                    </td>
+                                    <td class="px-4 py-3 align-top">
+                                        <input type="text" name="activities[0][activity]"
+                                            placeholder="Contoh: Mengerjakan Fitur X"
                                             class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
                                     </td>
                                     <td class="px-4 py-3 align-top text-center">
@@ -134,13 +183,23 @@
                         class="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 transition-colors">
                         Batal
                     </a>
-                    <button type="button" onclick="alert('Ini halaman dummy. Data berhasil disimpan sebagai Draft!')"
-                        class="px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-blue-700 border-none cursor-pointer hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100 transition-all flex items-center gap-2">
+                    {{-- Simpan Draft: status tetap 'draft' --}}
+                    <button type="submit" name="action" value="draft"
+                        class="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-700 bg-white border border-gray-300 cursor-pointer hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-100 transition-all flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                         </svg>
                         Simpan Draft
+                    </button>
+                    {{-- Submit: status berubah 'submitted', dikirim ke dosen --}}
+                    <button type="submit" name="action" value="submit"
+                        class="px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-blue-700 border-none cursor-pointer hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100 transition-all flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                        Submit ke Dosen
                     </button>
                 </div>
 
@@ -163,26 +222,31 @@
                     tr.className = 'border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors';
 
                     tr.innerHTML = `
-                                                                                                <td class="px-4 py-3 align-top">
-                                                                                                    <input type="date" name="activities[${rowCount}][date]" required
-                                                                                                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
-                                                                                                </td>
-                                                                                                <td class="px-4 py-3 align-top">
-                                                                                                    <textarea name="activities[${rowCount}][description]" rows="2" placeholder="Jelaskan apa yang Anda kerjakan..." required
-                                                                                                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 resize-y"></textarea>
-                                                                                                </td>
-                                                                                                <td class="px-4 py-3 align-top">
-                                                                                                    <input type="text" name="activities[${rowCount}][tech_stack]" placeholder="Contoh: Laravel, Vue, Figma"
-                                                                                                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
-                                                                                                </td>
-                                                                                                <td class="px-4 py-3 align-top text-center">
-                                                                                                    <button type="button" class="remove-row-btn text-red-500 hover:text-red-700 p-2 rounded-lg hover:bg-red-50 transition-colors">
-                                                                                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                                                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                                                                        </svg>
-                                                                                                    </button>
-                                                                                                </td>
-                                                                                            `;
+                        <td class="px-4 py-3 align-top">
+                            <input type="date" name="activities[${rowCount}][date]" required
+                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                        </td>
+                        <td class="px-4 py-3 align-top">
+                            <input type="time" name="activities[${rowCount}][start_time]" required
+                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                        </td>
+                        <td class="px-4 py-3 align-top">
+                            <input type="time" name="activities[${rowCount}][end_time]" required
+                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                        </td>
+                        <td class="px-4 py-3 align-top">
+                            <input type="text" name="activities[${rowCount}][activity]"
+                                placeholder="Contoh: Mengerjakan Fitur X"
+                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                        </td>
+                        <td class="px-4 py-3 align-top text-center">
+                            <button type="button" class="remove-row-btn text-red-500 hover:text-red-700 p-2 rounded-lg hover:bg-red-50 transition-colors">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </td>
+                    `;
 
                     tbody.appendChild(tr);
                     rowCount++;
