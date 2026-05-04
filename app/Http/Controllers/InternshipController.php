@@ -51,7 +51,8 @@ class InternshipController extends Controller
             'position.required' => 'Silakan pilih posisi yang ingin Anda lamar.'
         ]);
 
-        if (!in_array($request->position, $vacancy->position ?? [])) {
+        $validPositions = array_map(fn($p) => is_array($p) ? $p['name'] ?? '' : $p, $vacancy->position ?? []);
+        if (!in_array($request->position, $validPositions)) {
             return redirect()->route('vacancies.show', $vacancy)->with('error', 'Posisi yang Anda pilih tidak valid atau tidak tersedia.');
         }
 

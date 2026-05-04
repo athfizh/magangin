@@ -479,7 +479,7 @@
                                 </p>
                                 <h3
                                     class="text-base lg:text-lg font-medium text-slate-900 group-hover:text-blue-700 transition duration-150 leading-snug truncate">
-                                    {{ count($vacancy->position ?? []) > 0 ? $vacancy->position[0] : 'Open Position' }}
+                                    {{ count($vacancy->position ?? []) > 0 ? (is_array($vacancy->position[0]) ? $vacancy->position[0]['name'] ?? 'Open Position' : $vacancy->position[0]) : 'Open Position' }}
                                     @if (count($vacancy->position ?? []) > 1)
                                         <span class="text-sm text-slate-600 font-normal">
                                             +{{ count($vacancy->position) - 1 }}</span>
@@ -492,7 +492,7 @@
                         <div class="flex flex-wrap gap-1.5 mt-1">
                             @foreach(array_slice($vacancy->position ?? [], 0, 3) as $pos)
                                 <span
-                                    class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">{{ $pos }}</span>
+                                    class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">{{ is_array($pos) ? $pos['name'] ?? 'Position' : $pos }}</span>
                             @endforeach
                             @if (count($vacancy->position ?? []) > 3)
                                 <span
