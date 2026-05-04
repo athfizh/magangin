@@ -14,6 +14,7 @@ class Dosen extends Model
         'skills',
         'phone',
         'quota',
+        'signature_path',
     ];
 
     protected $casts = [
