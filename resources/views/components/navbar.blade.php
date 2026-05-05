@@ -11,7 +11,11 @@
 
             @php
                 $currentRoute = request()->routeIs('home') ? 'home'
-                    : (request()->routeIs('lowongan*') ? 'lowongan'
+<<<<<<< Updated upstream
+                    : (request()->routeIs('vacancies.*') ? 'vacancies'
+=======
+                    : (request()->routeIs('list_lowongan*') ? 'lowongan'
+>>>>>>> Stashed changes
                         : (request()->routeIs('perusahaan*') ? 'perusahaan' : ''));
             @endphp
 
@@ -24,10 +28,14 @@
                 Beranda
             </a>
 
-            <a href="#"
+<<<<<<< Updated upstream
+            <a href="{{ route('vacancies.index') }}"
+=======
+            <a href="{{ route('list_lowongan.index') }}"
+>>>>>>> Stashed changes
                 class="no-underline text-sm font-normal! flex items-center gap-1.5 transition-colors
-                      {{ $currentRoute === 'lowongan' ? 'text-blue-900 font-semibold' : 'text-slate-500 hover:text-blue-800' }}">
-                @if($currentRoute === 'lowongan')
+                      {{ $currentRoute === 'vacancies' ? 'text-blue-900 font-semibold' : 'text-slate-500 hover:text-blue-800' }}">
+                @if($currentRoute === 'vacancies')
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-700 shrink-0"></span>
                 @endif
                 Cari Lowongan
@@ -107,10 +115,14 @@
             Beranda
         </a>
 
-        <a href="#"
+<<<<<<< Updated upstream
+        <a href="{{ route('vacancies.index') }}"
+=======
+        <a href="{{ route('list_lowongan.index') }}"
+>>>>>>> Stashed changes
             class="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium no-underline transition-colors
-                  {{ $currentRoute === 'lowongan' ? 'text-blue-900 font-semibold bg-blue-50' : 'text-slate-600 hover:bg-slate-100' }}">
-            @if($currentRoute === 'lowongan')
+                  {{ $currentRoute === 'vacancies' ? 'text-blue-900 font-semibold bg-blue-50' : 'text-slate-600 hover:bg-slate-100' }}">
+            @if($currentRoute === 'vacancies')
                 <span class="w-1.5 h-1.5 rounded-full bg-blue-700 shrink-0"></span>
             @endif
             Cari Lowongan
