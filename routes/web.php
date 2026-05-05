@@ -16,8 +16,13 @@ use App\Http\Controllers\InternshipController;
 // Middleware 'student.only': non-student yang sudah login diarahkan ke panel mereka.
 Route::get('/', [HomeController::class, 'index'])->middleware('student.only')->name('home');
 
+<<<<<<< Updated upstream
 // Halaman List Lowongan (bisa diakses siapa saja, termasuk guest)
 Route::get('/vacancies', [InternshipController::class, 'index'])->middleware('student.only')->name('vacancies.index');
+=======
+// Halaman List Lowongan
+Route::get('/list_lowongan', [InternshipController::class, 'index'])->middleware('student.only')->name('list_lowongan.index');
+>>>>>>> Stashed changes
 
 // Halaman Detail Lowongan (bisa diakses siapa saja, termasuk guest)
 Route::get('/vacancies/{vacancy}', [InternshipController::class, 'show'])->middleware('student.only')->name('vacancies.show');

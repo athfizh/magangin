@@ -9,7 +9,11 @@ use Illuminate\Http\Request;
 class InternshipController extends Controller
 {
     /**
+<<<<<<< Updated upstream
      * Tampilkan halaman list lowongan magang.
+=======
+     * Tampilkan daftar lowongan magang.
+>>>>>>> Stashed changes
      */
     public function index(Request $request)
     {
@@ -34,9 +38,15 @@ class InternshipController extends Controller
             });
         }
 
+<<<<<<< Updated upstream
         $vacancies = $query->orderBy('created_at', 'desc')->paginate(12);
 
         return view('vacancies.index', compact('vacancies'));
+=======
+        $vacancies = $query->orderBy('created_at', 'desc')->paginate(9);
+
+        return view('list_lowongan', compact('vacancies'));
+>>>>>>> Stashed changes
     }
 
     /**
