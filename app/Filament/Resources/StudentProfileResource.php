@@ -36,18 +36,24 @@ class StudentProfileResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'Profil Mahasiswa';
+        return 'Mahasiswa';
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return 'DATA MASTER AKTOR';
     }
 
     public static function getModelLabel(): string
     {
-        return 'Profil Mahasiswa';
+        return 'Mahasiswa';
     }
 
     public static function getPluralModelLabel(): string
     {
-        return 'Profil Mahasiswa';
+        return 'Mahasiswa';
     }
+    
 
 
     // public static function getNavigationGroup(): ?string

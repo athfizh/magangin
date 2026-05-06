@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->login(Login::class)
 
             //  Branding 
-            ->brandName('MAGANGIN - ADMIN DASHBOARD')
+            ->brandName('MAGANGIN')
 
             //  Colors 
             ->colors([

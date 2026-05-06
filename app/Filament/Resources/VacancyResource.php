@@ -28,9 +28,15 @@ class VacancyResource extends Resource
         return 'heroicon-o-briefcase';
     }
 
+
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Data Master Magang';
+    }
+
     public static function getNavigationLabel(): string
     {
-        return 'Semua Lowongan';
+        return 'Lowongan';
     }
 
     public static function getModelLabel(): string
@@ -40,7 +46,7 @@ class VacancyResource extends Resource
 
     public static function getPluralModelLabel(): string
     {
-        return 'Semua Lowongan';
+        return 'Lowongan';
     }
 
     // Hanya untuk baca dan hapus, tidak bisa buat baru

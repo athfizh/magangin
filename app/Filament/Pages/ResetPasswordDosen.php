@@ -47,6 +47,12 @@ class ResetPasswordDosen extends Page implements HasTable
         return 'Reset Password Dosen';
     }
 
+
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Pengaturan';
+    }
+
     /**
      * Urutan navigasi di sidebar.
      */
@@ -99,8 +105,8 @@ class ResetPasswordDosen extends Page implements HasTable
                 Tables\Filters\SelectFilter::make('program_studi')
                     ->label('Program Studi')
                     ->options([
-                        'TI'   => 'Teknik Informatika',
-                        'SIB'  => 'Sistem Informasi Bisnis',
+                        'TI' => 'Teknik Informatika',
+                        'SIB' => 'Sistem Informasi Bisnis',
                         'PPLS' => 'Pengembangan Piranti Lunak Situs',
                     ]),
             ])
@@ -113,7 +119,7 @@ class ResetPasswordDosen extends Page implements HasTable
                     ->modalIcon('heroicon-o-key')
                     ->modalHeading('Reset Password Dosen')
                     ->modalDescription(
-                        fn (Dosen $record) => "Password akun dosen \"{$record->full_name}\" (NIP: {$record->nip}) akan di-reset menjadi NIP-nya. Lanjutkan?"
+                        fn(Dosen $record) => "Password akun dosen \"{$record->full_name}\" (NIP: {$record->nip}) akan di-reset menjadi NIP-nya. Lanjutkan?"
                     )
                     ->action(function (Dosen $record): void {
                         $user = $record->user;

@@ -45,7 +45,7 @@ class DosenResource extends Resource
      */
     public static function getNavigationGroup(): ?string
     {
-        return 'Data Master';
+        return 'DATA MASTER AKTOR';
     }
 
     /**
@@ -55,7 +55,7 @@ class DosenResource extends Resource
      */
     public static function getNavigationLabel(): string
     {
-        return 'Dosen Pembimbing';
+        return 'Dosen';
     }
 
     /**
@@ -65,7 +65,7 @@ class DosenResource extends Resource
      */
     public static function getModelLabel(): string
     {
-        return 'Dosen Pembimbing';
+        return 'Dosen';
     }
 
     /**
@@ -75,7 +75,7 @@ class DosenResource extends Resource
      */
     public static function getPluralModelLabel(): string
     {
-        return 'Dosen Pembimbing';
+        return 'Dosen';
     }
 
     /**
