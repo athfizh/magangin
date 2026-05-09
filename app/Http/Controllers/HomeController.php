@@ -34,8 +34,8 @@ class HomeController extends Controller
             });
         }
 
-        // Ambil masimal 9 card terbaru
-        $vacancies = $query->orderBy('created_at', 'desc')->take(9)->get();
+        // Ambil masimal 6 card terbaru
+        $vacancies = $query->orderBy('created_at', 'desc')->take(15)->get();
 
         return view('home', compact('vacancies'));
     }

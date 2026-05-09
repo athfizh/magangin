@@ -34,6 +34,7 @@ class DosenPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Blue,
             ])
+            ->brandName('Dosen Dashboard')
             ->discoverResources(in: app_path('Filament/Dosen/Resources'), for: 'App\\Filament\\Dosen\\Resources')
             ->discoverPages(in: app_path('Filament/Dosen/Pages'), for: 'App\\Filament\\Dosen\\Pages')
             ->pages([
@@ -41,9 +42,9 @@ class DosenPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Dosen/Widgets'), for: 'App\\Filament\\Dosen\\Widgets')
             ->widgets([
-                UserInfoWidget::class,
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                \App\Filament\Dosen\Widgets\DosenStatsOverview::class,
+                \App\Filament\Dosen\Widgets\DosenLogbookChart::class,
+                \App\Filament\Dosen\Widgets\RecentLogbooksTable::class,
             ])
             ->middleware([
                 EncryptCookies::class,

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+
 class InternshipApplication extends Model
 {
     protected $fillable = [
@@ -13,6 +14,7 @@ class InternshipApplication extends Model
         'position',
         'status',
         'lecturer_id',
+        'mentor_id',
         'applied_at',
         'processed_at',
         'notes',
@@ -28,6 +30,11 @@ class InternshipApplication extends Model
     {
         // Saat record di-update dan lecturer_id berubah
         static::updating(function (self $application) {
+            // Otomatis isi processed_at saat status berubah ke accepted
+            if ($application->isDirty('status') && $application->status === 'accepted') {
+                $application->processed_at = now();
+            }
+
             $oldId = $application->getOriginal('lecturer_id');
             $newId = $application->lecturer_id;
 
@@ -115,4 +122,11 @@ class InternshipApplication extends Model
     {
         return $this->belongsTo(InternshipPeriod::class, 'period_id');
     }
+
+    public function mentor()
+    {
+        return $this->belongsTo(Mentor::class, 'mentor_id');
+    }
+
+    
 }

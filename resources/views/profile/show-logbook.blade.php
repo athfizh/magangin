@@ -105,7 +105,7 @@
 
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Nama Mitra</label>
-                            <input type="text" value="{{ $vacancy->company_name }}" disabled
+                            <input type="text" value="{{ $vacancy->mitra->name }}" disabled
                                 class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg cursor-not-allowed bg-gray-50 text-gray-900 outline-none">
                         </div>
 

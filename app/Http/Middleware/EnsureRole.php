@@ -72,6 +72,7 @@ class EnsureRole
             'admin'              => redirect('/admin'),
             'supervisor'         => redirect('/dosen'),
             'intern_coordinator' => redirect('/koordinator'),
+            'mentor'             => redirect('/mentor'),
             default              => redirect('/profile'), 
         };
     }

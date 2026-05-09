@@ -81,7 +81,7 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Nama Mitra <span
                                     class="text-red-500">*</span></label>
-                            <input type="text" name="name" value="{{ $vacancy->company_name }}" disabled
+                            <input type="text" name="name" value="{{ $vacancy->mitra->name }}" disabled
                                 class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg cursor-not-allowed bg-gray-50 text-gray-900 outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)]">
                         </div>
 

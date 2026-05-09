@@ -271,7 +271,6 @@ class ProfileController extends Controller
                 'application_id' => $application->id,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
-                'supervisor_name' => $application->lecturer?->full_name ?? '-',
                 'status' => $status,
                 'student_submitted_at' => $status === 'submitted' ? now() : null,
             ]);

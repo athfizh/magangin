@@ -14,10 +14,10 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('coordinator_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('period_id')->nullable()->constrained('internship_periods')->cascadeOnDelete();
-            $table->string('company_name');
+            $table->string('company_name'); // removed
             $table->json('position');
             $table->text('description');
-            $table->string('location')->nullable();
+            $table->string('location')->nullable(); // removed
             $table->integer('quota');
             $table->boolean('is_active')->default(true);
             $table->date('end_date');

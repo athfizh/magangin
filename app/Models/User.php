@@ -37,6 +37,7 @@ class User extends Authenticatable implements FilamentUser, HasName
             'dosen' => in_array($this->role, ['supervisor', 'intern_coordinator']),
             'koordinator' => $this->role === 'intern_coordinator',
             'student' => $this->role === 'student',
+            'mentor' => $this->role === 'mentor',
             default => false,
         };
     }
@@ -86,5 +87,13 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function internshipApplications()
     {
         return $this->hasMany(InternshipApplication::class, 'student_id');
+    }
+
+    /**
+     * Get the mentor profile associated with the user (mentor).
+     */
+    public function mentor()
+    {
+        return $this->hasOne(Mentor::class);
     }
 }

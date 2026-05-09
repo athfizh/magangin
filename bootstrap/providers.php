@@ -5,4 +5,5 @@ return [
     App\Providers\Filament\AdminPanelProvider::class,
     App\Providers\Filament\DosenPanelProvider::class,
     App\Providers\Filament\KoordinatorPanelProvider::class,
+    App\Providers\Filament\MentorPanelProvider::class,
 ];

@@ -275,7 +275,7 @@
                                 <div class="border border-gray-200 rounded-xl p-5 transition-colors bg-gray-50">
                                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                                         <div>
-                                            <h3 class="text-lg font-medium text-blue-700">{{ $app->vacancy->company_name }}</h3>
+                                            <h3 class="text-lg font-medium text-blue-700">{{ $app->vacancy->mitra->name}}</h3>
                                             <p class="text-base font-medium text-slate-700 mt-2">{{ $app->position ?? 'Posisi Umum' }}</p>
                                             <div class="flex flex-wrap items-center gap-5 mt-5 text-xs text-gray-500">
                                                 <span class="flex items-center gap-2">

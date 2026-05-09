@@ -16,7 +16,7 @@ return new class extends Migration {
 
             $table->date('start_date');
             $table->date('end_date');
-            $table->string('supervisor_name');
+            $table->string('supervisor_name'); // removed
 
             $table->enum('status', ['draft', 'submitted', 'approved_by_dosen', 'rejected'])->default('draft');
 
