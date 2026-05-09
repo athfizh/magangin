@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', ($vacancy->position[0] ?? 'Lowongan') . ' — ' . $vacancy->company_name . ' | MAGANGIN')
+@section('title', (is_array($vacancy->position[0] ?? null) ? $vacancy->position[0]['name'] ?? 'Lowongan' : ($vacancy->position[0] ?? 'Lowongan')) . ' — ' . $vacancy->company_name . ' | MAGANGIN')
 
 @section('content')
     <div class="min-h-screen bg-gray-50 py-10 px-4">
@@ -75,7 +75,7 @@
                             <div>
                                 <p class="text-sm text-slate-500 font-normal mb-1">{{ $vacancy->company_name }}</p>
                                 <h1 class="text-xl font-semibold text-slate-900 leading-snug">
-                                    {{ implode(', ', $vacancy->position ?? []) ?: 'Open Position' }}
+                                    {{ implode(', ', array_map(fn($p) => is_array($p) ? $p['name'] ?? '' : $p, $vacancy->position ?? [])) ?: 'Open Position' }}
                                 </h1>
                             </div>
                         </div>
@@ -120,7 +120,7 @@
                             <div class="flex flex-wrap gap-1.5 mt-4">
                                 @foreach($vacancy->position as $pos)
                                     <span
-                                        class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">{{ $pos }}</span>
+                                        class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">{{ is_array($pos) ? $pos['name'] ?? 'Position' : $pos }}</span>
                                 @endforeach
                             </div>
                         @endif
@@ -197,7 +197,8 @@
                                                         class="w-full sm:min-w-[200px] text-sm border border-gray-300 rounded-xl px-4 py-2.5 text-slate-700 bg-white hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all cursor-pointer">
                                                         <option value="" disabled selected>-- Pilih Posisi --</option>
                                                         @foreach($vacancy->position as $pos)
-                                                            <option value="{{ $pos }}">{{ $pos }}</option>
+                                                            @php $posName = is_array($pos) ? $pos['name'] ?? '' : $pos; @endphp
+                                                            <option value="{{ $posName }}">{{ $posName }}</option>
                                                         @endforeach
                                                     </select>
                                                     @error('position')

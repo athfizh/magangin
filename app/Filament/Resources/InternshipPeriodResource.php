@@ -30,7 +30,7 @@ class InternshipPeriodResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Data Master';
+        return 'Data Master Magang';
     }
 
     public static function getModelLabel(): string

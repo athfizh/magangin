@@ -9,6 +9,37 @@ use Illuminate\Http\Request;
 class InternshipController extends Controller
 {
     /**
+     * Tampilkan daftar lowongan magang.
+     */
+    public function index(Request $request)
+    {
+        $activePeriod = \App\Models\InternshipPeriod::where('is_active', true)->first();
+
+        $query = Vacancy::query()
+            ->where('is_active', true)
+            ->when($activePeriod, function ($q) use ($activePeriod) {
+                return $q->where('period_id', $activePeriod->id);
+            }, function ($q) {
+                return $q->whereNull('id'); // Jika tidak ada periode aktif, jangan tampilkan data
+            })
+            ->whereDate('end_date', '>=', now()) // Hanya lowongan yang belum ditutup
+            ->with('coordinator');
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('company_name', 'like', "%{$search}%")
+                  ->orWhere('position', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $vacancies = $query->orderBy('created_at', 'desc')->paginate(9);
+
+        return view('list_lowongan', compact('vacancies'));
+    }
+
+    /**
      * Tampilkan halaman detail lowongan magang.
      *
      * @param  Vacancy  $vacancy
@@ -51,7 +82,8 @@ class InternshipController extends Controller
             'position.required' => 'Silakan pilih posisi yang ingin Anda lamar.'
         ]);
 
-        if (!in_array($request->position, $vacancy->position ?? [])) {
+        $validPositions = array_map(fn($p) => is_array($p) ? $p['name'] ?? '' : $p, $vacancy->position ?? []);
+        if (!in_array($request->position, $validPositions)) {
             return redirect()->route('vacancies.show', $vacancy)->with('error', 'Posisi yang Anda pilih tidak valid atau tidak tersedia.');
         }
 
