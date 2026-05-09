@@ -47,13 +47,15 @@ class LogbooksTable
                         'submitted' => 'warning',
                         'revised' => 'warning',
                         'approved_by_dosen' => 'success',
+                        'approved_by_mentor' => 'success',
                         'rejected' => 'danger',
                         default => 'gray',
                     })
                     ->formatStateUsing(fn(string $state) => match ($state) {
                         'submitted' => 'Dikirim',
                         'revised' => 'Revisi Dikirim',
-                        'approved_by_dosen' => 'Disetujui',
+                        'approved_by_dosen' => 'Disetujui Dosen',
+                        'approved_by_mentor' => 'Disetujui Mentor',
                         'rejected' => 'Ditolak',
                         default => ucfirst($state),
                     }),
@@ -78,7 +80,7 @@ class LogbooksTable
             ->recordActions([
                 ViewAction::make()->label('Lihat'),
                 EditAction::make()->label('Edit'),
-                DeleteAction::make()->label('Hapus'),
+                // DeleteAction::make()->label('Hapus'),
             ])
             ->toolbarActions([])
             ->emptyStateHeading('Belum ada logbook')

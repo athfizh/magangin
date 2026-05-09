@@ -34,6 +34,7 @@ class KoordinatorPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Blue,
             ])
+            ->brandName('Koordinator Magang Dashboard')
             ->discoverResources(in: app_path('Filament/Koordinator/Resources'), for: 'App\\Filament\\Koordinator\\Resources')
             ->discoverPages(in: app_path('Filament/Koordinator/Pages'), for: 'App\\Filament\\Koordinator\\Pages')
             ->pages([
@@ -41,9 +42,9 @@ class KoordinatorPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Koordinator/Widgets'), for: 'App\\Filament\\Koordinator\\Widgets')
             ->widgets([
-                UserInfoWidget::class,
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                \App\Filament\Koordinator\Widgets\KoordinatorStatsOverview::class,
+                \App\Filament\Koordinator\Widgets\KoordinatorApplicationsChart::class,
+                \App\Filament\Koordinator\Widgets\RecentApplicationsTable::class,
             ])
             ->middleware([
                 EncryptCookies::class,

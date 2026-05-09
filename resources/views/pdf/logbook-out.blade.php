@@ -144,7 +144,7 @@
             <tr>
                 <td style="font-size: 14px; padding: 6px 8px;">Nama Mitra</td>
                 <td style="font-size: 14px; padding: 6px 8px;">:
-                    {{ $logbook->application->vacancy->company_name ?? '-' }}
+                    {{ $logbook->application->vacancy->mitra->name ?? '-' }}
                 </td>
             </tr>
         </table>
@@ -180,7 +180,7 @@
                 @endforelse
             </tbody>
         </table>
-         <div style="margin-top: 40px; margin-bottom: 45px; display: table; width: 100%;">
+        <div style="margin-top: 40px; margin-bottom: 45px; display: table; width: 100%;">
             <!-- Kolom 1: Pembimbing Lapangan (kiri) -->
             <div style="display: table-cell; width: 33%; text-align: center; vertical-align: top;">
             </div>
@@ -195,7 +195,8 @@
                 <p style="font-size: 13px; margin: 0;">Mahasiswa,</p>
                 <div style="height: 70px; display: flex; align-items: center; justify-content: center;">
                     @if(in_array($logbook->status, ['submitted', 'approved_by_dosen']) && $profile->signature_path)
-                        <img src="{{ public_path('storage/' . $profile->signature_path) }}" alt="Tanda Tangan" style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">
+                        <img src="{{ public_path('storage/' . $profile->signature_path) }}" alt="Tanda Tangan"
+                            style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">
                     @endif
                 </div>
                 <p style="font-size: 13px; margin: 4px 0 0 0;">{{ $profile->full_name }}</p>
@@ -206,8 +207,15 @@
             <!-- Kolom 1: Pembimbing Lapangan (kiri) -->
             <div style="display: table-cell; width: 33%; text-align: center; vertical-align: top;">
                 <p style="font-size: 13px; margin: 0;">Pembimbing Lapangan,</p>
-                <div style="height: 70px;"></div>
-                <p style="font-size: 13px; margin: 4px 0 0 0;">Eko Kurniawan Kenedy</p>
+                <div style="height: 70px; display: flex; align-items: center; justify-content: center;">
+                    @if($logbook->status === 'approved_by_dosen' && $logbook->application->mentor && $logbook->application->mentor->signature_path)
+                        <img src="{{ public_path('storage/' . $logbook->application->mentor->signature_path) }}"
+                            alt="Tanda Tangan Dosen"
+                            style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">
+                    @endif
+                </div>
+                <p style="font-size: 13px; margin: 4px 0 0 0;">{{ $logbook->application->mentor->full_name ?? '...' }}
+                </p>
             </div>
 
             <!-- Kolom 2: Mengetahui (tengah) -->
@@ -220,10 +228,13 @@
                 <p style="font-size: 13px; margin: 0;">Dosen Pembimbing,</p>
                 <div style="height: 70px; display: flex; align-items: center; justify-content: center;">
                     @if($logbook->status === 'approved_by_dosen' && $logbook->application->lecturer && $logbook->application->lecturer->signature_path)
-                        <img src="{{ public_path('storage/' . $logbook->application->lecturer->signature_path) }}" alt="Tanda Tangan Dosen" style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">
+                        <img src="{{ public_path('storage/' . $logbook->application->lecturer->signature_path) }}"
+                            alt="Tanda Tangan Dosen"
+                            style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">
                     @endif
                 </div>
-                <p style="font-size: 13px; margin: 4px 0 0 0;">{{ $logbook->supervisor_name ?? '...' }}</p>
+                <p style="font-size: 13px; margin: 4px 0 0 0;">{{ $logbook->application->lecturer->full_name ?? '...' }}
+                </p>
             </div>
 
         </div>

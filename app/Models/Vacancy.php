@@ -9,7 +9,7 @@ class Vacancy extends Model
     protected $fillable = [
         'period_id',
         'coordinator_id',
-        'company_name',
+        'mitra_id',
         'position',
         'description',
         'location',
@@ -37,5 +37,10 @@ class Vacancy extends Model
     public function internshipPeriod()
     {
         return $this->belongsTo(InternshipPeriod::class, 'period_id');
+    }
+
+    public function mitra()
+    {
+        return $this->belongsTo(Mitra::class, 'mitra_id');
     }
 }

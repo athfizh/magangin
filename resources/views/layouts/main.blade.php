@@ -13,18 +13,20 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
 </head>
 
 <body>
 
     <x-navbar />
 
-    <main class="font-['Google_Sans',sans-serif]">
+    <main class="font-['Plus_Jakarta_Sans',sans-serif]">
         @yield('content')
     </main>
+
+    <x-footer />
 
     <!-- <footer>
         <p>&copy; {{ date('Y') }} MAGANGIN. Sistem Informasi Manajemen Magang.</p>

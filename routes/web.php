@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LogbookPdfController;
+use App\Http\Controllers\MitraController;
+use App\Http\Controllers\LowonganController;
 
 /*
 | Web Routes
@@ -16,10 +18,11 @@ use App\Http\Controllers\InternshipController;
 // Middleware 'student.only': non-student yang sudah login diarahkan ke panel mereka.
 Route::get('/', [HomeController::class, 'index'])->middleware('student.only')->name('home');
 
-// Halaman List Lowongan (bisa diakses siapa saja, termasuk guest)
-Route::get('/vacancies', [InternshipController::class, 'index'])->middleware('student.only')->name('vacancies.index');
-// Halaman List Lowongan
-Route::get('/list_lowongan', [InternshipController::class, 'index'])->middleware('student.only')->name('list_lowongan.index');
+// Halaman Daftar Perusahaan Mitra (publik)
+Route::get('/perusahaan', [MitraController::class, 'index'])->middleware('student.only')->name('mitra.index');
+
+// Halaman Daftar Lowongan (publik)
+Route::get('/lowongan', [LowonganController::class, 'index'])->middleware('student.only')->name('lowongan.index');
 
 // Halaman Detail Lowongan (bisa diakses siapa saja, termasuk guest)
 Route::get('/vacancies/{vacancy}', [InternshipController::class, 'show'])->middleware('student.only')->name('vacancies.show');

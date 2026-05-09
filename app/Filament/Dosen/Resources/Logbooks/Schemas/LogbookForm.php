@@ -31,13 +31,14 @@ class LogbookForm
                             ->formatStateUsing(fn($record) => $record?->application?->student?->studentProfile?->nim ?? '-')
                             ->disabled(),
 
-                        TextInput::make('supervisor_name')
+                        TextInput::make('application.mentor.full_name')
                             ->label('Pembimbing Lapangan')
+                            ->formatStateUsing(fn($record) => $record?->application?->mentor?->full_name ?? '-')
                             ->disabled(),
 
-                        TextInput::make('company_name')
+                        TextInput::make('application.vacancy.mitra.name')
                             ->label('Nama Mitra / Perusahaan')
-                            ->formatStateUsing(fn($record) => $record?->application?->vacancy?->company_name ?? '-')
+                            ->formatStateUsing(fn($record) => $record?->application?->vacancy?->mitra?->name ?? '-')
                             ->disabled(),
 
                         DatePicker::make('start_date')
@@ -59,7 +60,8 @@ class LogbookForm
                             ->content(fn($record) => match ($record->status) {
                                 'submitted'         => 'Dikirim',
                                 'revised'           => 'Revisi Dikirim',
-                                'approved_by_dosen' => 'Disetujui',
+                                'approved_by_dosen' => 'Disetujui Dosen',
+                                'approved_by_mentor' => 'Disetujui Mentor',
                                 'rejected'          => 'Ditolak',
                                 default             => '-',
                             })
@@ -68,8 +70,6 @@ class LogbookForm
                         Select::make('status')
                             ->label('Ubah Status')
                             ->options([
-                                'submitted'         => 'Masih Dikirim (Belum Direview)',
-                                'revised'           => 'Revisi Dikirim (Belum Direview)',
                                 'approved_by_dosen' => 'Disetujui',
                                 'rejected'          => 'Ditolak',
                             ])

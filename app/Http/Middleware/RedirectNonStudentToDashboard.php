@@ -55,10 +55,11 @@ class RedirectNonStudentToDashboard
     private function redirectToDashboard(string $role): \Illuminate\Http\RedirectResponse
     {
         return match ($role) {
-            'admin'              => redirect('/admin'),
-            'supervisor'         => redirect('/dosen'),
+            'admin' => redirect('/admin'),
+            'supervisor' => redirect('/dosen'),
             'intern_coordinator' => redirect('/koordinator'),
-            default              => redirect('/profile'), // fallback (seharusnya tidak tercapai)
+            'mentor' => redirect('/mentor'),
+            default => redirect('/profile'), // fallback (seharusnya tidak tercapai)
         };
     }
 }
