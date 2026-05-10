@@ -73,10 +73,26 @@
                 <div class="mt-2 bg-[#F3F4F4] border border-gray-200 rounded-xl p-4">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
 
-                        {{-- Status --}}
+                        {{-- Filter: Lokasi (Provinsi dari API) --}}
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Lokasi</label>
+                            <select name="address"
+                                onchange="document.getElementById('lowongan-filter-form').submit()"
+                                class="w-full bg-white border border-gray-200 rounded-md px-3 py-2 text-sm text-slate-600 outline-none focus:border-blue-400 transition-colors cursor-pointer">
+                                <option value="">Semua Lokasi</option>
+                                @foreach ($provinces as $prov)
+                                    <option value="{{ $prov }}" {{ request('address') === $prov ? 'selected' : '' }}>
+                                        {{ $prov }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- Filter: Status --}}
                         <div>
                             <label class="block text-xs font-medium text-slate-500 mb-1.5">Status</label>
                             <select name="status"
+                                onchange="document.getElementById('lowongan-filter-form').submit()"
                                 class="w-full bg-white border border-gray-200 rounded-md px-3 py-2 text-sm text-slate-600 outline-none focus:border-blue-400 transition-colors cursor-pointer">
                                 <option value="">Semua Status</option>
                                 <option value="buka" {{ request('status') === 'buka' ? 'selected' : '' }}>Buka</option>
@@ -102,7 +118,7 @@
             </form>
 
             {{-- Active filter tags --}}
-            @if(request('search') || request('status'))
+            @if(request('search') || request('address') || request('status'))
                 <div class="flex flex-wrap items-center gap-2 mt-4 text-sm text-gray-500">
                     <i class="ti ti-filter text-blue-500"></i>
                     <span>Menampilkan <strong class="text-gray-800">{{ $vacancies->total() }}</strong> lowongan</span>
@@ -115,9 +131,17 @@
                         </span>
                     @endif
 
+                    @if(request('address'))
+                        <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full text-xs font-medium">
+                            📍 {{ request('address') }}
+                            <a href="{{ route('lowongan.index', request()->except('address', 'page')) }}"
+                               class="hover:text-blue-900 no-underline">✕</a>
+                        </span>
+                    @endif
+
                     @if(request('status'))
                         <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full text-xs font-medium">
-                            Status: {{ ucfirst(request('status')) }}
+                            Status: {{ request('status') === 'buka' ? 'Buka' : 'Tutup' }}
                             <a href="{{ route('lowongan.index', request()->except('status', 'page')) }}"
                                class="hover:text-blue-900 no-underline">✕</a>
                         </span>

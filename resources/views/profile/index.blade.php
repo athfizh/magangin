@@ -40,36 +40,53 @@
                         @endif
                     </div>
                     @if($active)
-                        <div class="absolute bottom-1 right-1 w-5 h-5 bg-blue-700 border-2 border-white rounded-full">
+                        <div class="absolute bottom-1 right-1 w-5 h-5 bg-green-600 border-2 border-white rounded-full">
                         </div>
                     @endif
                 </div>
 
                 <div class="flex-1 text-center sm:text-left">
                     {{-- Nama & meta --}}
-                    <h1 class="text-2xl font-medium! text-gray-900 mb-2.5">{{ $profile->full_name ?? $user->username }}</h1>
+                    <h1 class="text-2xl font-semibold text-gray-700 mb-2.5">{{ $profile->full_name ?? $user->username }}</h1>
 
                     <div
-                        class="flex flex-wrap items-center justify-center sm:justify-start gap-5 text-sm text-slate-800 font-normal! mb-5">
+                        class="flex flex-wrap items-center justify-center sm:justify-start gap-5 text-sm 2xl:text-base text-gray-700 font-medium mb-5">
                         <span>Semester {{ $profile->semester ?? '-' }}</span>
-                        <span class="w-[0.8px] h-4 rounded-full bg-slate-600"></span>
+                        <span class="w-1 h-1 rounded-full bg-gray-300"></span>
                         <span>{{ getJurusanName($profile->program_studi ?? '-') }}</span>
-                        <span class="w-[0.8px] h-4 rounded-full bg-slate-600"></span>
+                        <span class="w-1 h-1 rounded-full bg-gray-300"></span>
                         <span>Angkatan {{ $profile->angkatan ?? '-' }}</span>
                     </div>
 
                     {{-- Actions --}}
                     <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
                         <button
-                            class="inline-flex cursor-pointer text-sm items-center gap-2.5 px-4.5 py-2 border border-gray-300 bg-white text-slate-900 font-normal rounded-full hover:bg-blue-700 hover:text-white hover:-translate-y-0.5 duration-300 transition-all"
+                            class="inline-flex cursor-pointer text-xs items-center gap-2.5 px-3.5 py-2.5  bg-gray-100 text-gray-700 font-semibold rounded-full hover:bg-blue-700 hover:text-white hover:-translate-y-0.5 duration-300 transition-all"
                             onclick="window.location.href='{{ route('profile.edit') }}'">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                             </svg>
-                            Edit Profil
+                            Ubah Profil
                         </button>
+                        <!-- BUtton Logout -->
+
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit"
+                                class="inline-flex cursor-pointer text-xs items-center gap-2.5 px-3.5 py-2.5  bg-red-100 text-red-700 font-semibold rounded-full hover:bg-red-700 hover:text-white hover:-translate-y-0.5 duration-300 transition-all">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                    <polyline points="16 17 21 12 16 7" />
+                                    <line x1="21" y1="12" x2="9" y2="12" />
+                                </svg>
+                                Keluar dari Akun
+                            </button>
+                        </form>
+
                     </div>
                 </div>
             </div>
@@ -91,10 +108,10 @@
 
     {{-- CONTENT --}}
     <div class="bg-background">
-        <div class="max-w-[1200px] mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-[1fr_300px] gap-8 ">
+        <div class="max-w-[1200px] mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-5 gap-1 md:gap-5 ">
 
             {{-- Kolom kiri --}}
-            <div class="flex flex-col gap-6">
+            <div class="md:col-span-3 flex flex-col gap-6">
                 @if($tab === 'ringkasan')
                     {{-- Informasi Profil --}}
                     <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
@@ -163,7 +180,7 @@
                             </div>
 
                             <h2 class="text-base font-medium text-slate-900">
-                                Dokumen Pendukung
+                                Dokumen Pendukung & Keahlian
                             </h2>
                         </div>
 
@@ -199,28 +216,12 @@
                                     <span class="italic text-slate-500 font-normal">Belum diunggah</span>
                                 @endif
                             </span>
-                        </div></div>
-                    </div>
-
-                    {{-- Keahlian --}}
-                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                        <!-- Header -->
-                        <div class="flex bg-gray-50 items-center gap-3 mb-4 py-6 border-b border-gray-200 px-6">
-                            <div class="flex items-center justify-center w-10 h-10 rounded-md bg-blue-100">
-                                <!-- Icon (Heroicon) -->
-                                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                                    <path fill="rgb(29, 67, 216)"
-                                        d="M102.8 57.3C108.2 51.9 116.6 51.1 123 55.3L241.9 134.5C250.8 140.4 256.1 150.4 256.1 161.1L256.1 210.7L346.9 301.5C380.2 286.5 420.8 292.6 448.1 320L574.2 446.1C592.9 464.8 592.9 495.2 574.2 514L514.1 574.1C495.4 592.8 465 592.8 446.2 574.1L320.1 448C292.7 420.6 286.6 380.1 301.6 346.8L210.8 256L161.2 256C150.5 256 140.5 250.7 134.6 241.8L55.4 122.9C51.2 116.6 52 108.1 57.4 102.7L102.8 57.3zM247.8 360.8C241.5 397.7 250.1 436.7 274 468L179.1 563C151 591.1 105.4 591.1 77.3 563C49.2 534.9 49.2 489.3 77.3 461.2L212.7 325.7L247.9 360.8zM416.1 64C436.2 64 455.5 67.7 473.2 74.5C483.2 78.3 485 91 477.5 98.6L420.8 155.3C417.8 158.3 416.1 162.4 416.1 166.6L416.1 208C416.1 216.8 423.3 224 432.1 224L473.5 224C477.7 224 481.8 222.3 484.8 219.3L541.5 162.6C549.1 155.1 561.8 156.9 565.6 166.9C572.4 184.6 576.1 203.9 576.1 224C576.1 267.2 558.9 306.3 531.1 335.1L482 286C448.9 253 403.5 240.3 360.9 247.6L304.1 190.8L304.1 161.1L303.9 156.1C303.1 143.7 299.5 131.8 293.4 121.2C322.8 86.2 366.8 64 416.1 63.9z" />
-                                </svg>
-                            </div>
-
-                            <h2 class="text-base font-medium uppercase text-slate-900">
-                                KEAHLIAN MAHASISWA
-                            </h2>
                         </div>
-
-                        <div class="flex flex-wrap gap-2 px-6 pb-6">
-                            @php
+                        <div
+                            class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                            <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">Keahlian Mahasiswa</span>
+                            <span class="flex-1 flex flex-wrap gap-2 text-sm font-medium text-gray-900">
+                                @php
                                 $skillsList = $profile->skills ?? [];
                                 if (is_string($skillsList)) {
                                     $skillsList = json_decode($skillsList, true) ?? [];
@@ -229,16 +230,17 @@
                             @if(is_array($skillsList) && count($skillsList) > 0)
                                 @foreach($skillsList as $skill)
                                     <span
-                                        class="px-3.5 py-2 bg-blue-50 text-blue-700 text-sm font-normal rounded-lg border border-blue-300">{{ $skill }}</span>
+                                        class="px-3 py-1.5 bg-blue-50 text-blue-700 text-xs rounded-lg border border-blue-300">{{ $skill }}</span>
                                 @endforeach
                             @else
                                 <span class="text-sm text-gray-400 italic">Belum ada skill yang ditambahkan.</span>
                             @endif
+                            </span>
                         </div>
                     </div>
+                </div>
 
                 @elseif($tab === 'status')
-
                     {{-- STATUS LAMARAN --}}
                     <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
 
@@ -416,6 +418,7 @@
                                     'submitted' => ['label' => 'Dikirim', 'dot' => 'bg-amber-500', 'badge' => 'bg-amber-50 text-amber-700 border-amber-200'],
                                     'revised' => ['label' => 'Revisi Dikirim', 'dot' => 'bg-amber-500', 'badge' => 'bg-amber-50 text-amber-700 border-amber-200'],
                                     'approved_by_dosen' => ['label' => 'Disetujui', 'dot' => 'bg-emerald-500', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                                    'approved_by_mentor' => ['label' => 'Disetujui', 'dot' => 'bg-emerald-500', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
                                     'rejected' => ['label' => 'Ditolak', 'dot' => 'bg-red-500', 'badge' => 'bg-red-50 text-red-700 border-red-200'],
                                 ];
                             @endphp
@@ -433,10 +436,7 @@
                                         <div class="flex items-center justify-between gap-3 mb-3">
                                             <div class="flex items-center gap-5 flex-wrap">
                                                 {{-- Rentang tanggal --}}
-                                                <span class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                                                    <svg class="w-4 h-4 text-gray-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                                    </svg>
+                                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600">
                                                     {{ $logbook->start_date->isoFormat('D MMM YYYY') }}
                                                     <span class="text-gray-400">–</span>
                                                     {{ $logbook->end_date->isoFormat('D MMM YYYY') }}
@@ -462,8 +462,8 @@
                                         @if($preview->isNotEmpty())
                                             <div class="flex flex-col gap-1.5">
                                                 @foreach($preview as $activity)
-                                                    <div class="flex items-center gap-3 text-sm">
-                                                        <span class="shrink-0 text-sm text-gray-500 w-24">
+                                                    <div class="flex items-center gap-3 font-medium text-xs">
+                                                        <span class="shrink-0 text-gray-500 w-24">
                                                             {{ \Carbon\Carbon::parse($activity->date)->isoFormat('ddd, D MMM') }}
                                                         </span>
                                                         <span class="text-gray-700 line-clamp-1 flex-1">{{ $activity->activity ?: '-' }}</span>
@@ -477,6 +477,23 @@
                                             <p class="text-xs text-gray-500 italic">Belum ada entri aktivitas.</p>
                                         @endif
 
+                                        <div class="flex gap-3 mt-4">
+                                            <!-- icon centang berhasil -->
+                                            <div class="flex items-center gap-2 ">
+                                                <svg class="w-5 h-5 {{ $logbook->dosen_approved_at ? 'text-green-500' : 'text-gray-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                                <span class="text-xs font-medium text-gray-600 line-clamp-1 flex-1">Dosen Pembimbing</span>
+                                            </div>
+
+                                            <div class="flex items-center gap-2">
+                                                <svg class="w-5 h-5 {{ $logbook->mentor_approved_at ? 'text-green-500' : 'text-gray-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                                <span class="text-xs font-medium text-gray-600 line-clamp-1 flex-1">Mentor</span>
+                                            </div>
+                                        </div>
+
                                     </a>
                                 @endforeach
                             </div>
@@ -486,10 +503,68 @@
                 @endif
             </div>
 
-            {{-- Kolom kanan (sidebar) --}}
-            <div class="flex flex-col gap-5">
+            <div class="flex md:col-span-2 flex-col gap-5">
+                @if($tab == 'ringkasan')
+                <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+
+                        <!-- Header -->
+                        <div class="flex items-center gap-3 mb-4 bg-gray-50 py-6 border-b border-gray-200 px-6">
+                            <div class="flex items-center justify-center w-10 h-10 rounded-md bg-blue-100">
+
+                                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                                    <path fill="rgb(29, 67, 216)"
+                                        d="M470.5 463.6C451.4 416.9 405.5 384 352 384L288 384C234.5 384 188.6 416.9 169.5 463.6C133.9 426.3 112 375.7 112 320C112 205.1 205.1 112 320 112C434.9 112 528 205.1 528 320C528 375.7 506.1 426.2 470.5 463.6zM430.4 496.3C398.4 516.4 360.6 528 320 528C279.4 528 241.6 516.4 209.5 496.3C216.8 459.6 249.2 432 288 432L352 432C390.8 432 423.2 459.6 430.5 496.3zM320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM320 304C297.9 304 280 286.1 280 264C280 241.9 297.9 224 320 224C342.1 224 360 241.9 360 264C360 286.1 342.1 304 320 304zM232 264C232 312.6 271.4 352 320 352C368.6 352 408 312.6 408 264C408 215.4 368.6 176 320 176C271.4 176 232 215.4 232 264z" />
+                                </svg>
+                            </div>
+                            <h2 class="text-base font-semibold text-slate-900">
+                                Informasi Magang
+                            </h2>
+                        </div>
+
+
+                        <!-- Content -->
+                        <div class="px-6 pb-6">
+                            @if($activeApplication)
+                                <div
+                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Dosen Pembimbing</span>
+                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->lecturer->full_name ?? '-' }}</span>
+                                </div>
+                                <div
+                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Mentor Lapangan</span>
+                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->mentor->full_name ?? '-' }}</span>
+                                </div>
+                                 <div
+                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Mitra</span>
+                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->vacancy->mitra->name ?? '-' }}</span>
+                                </div>
+                                 <div
+                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Lokasi</span>
+                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->vacancy->mitra->address ?? '-' }}</span>
+                                </div>
+                                 <div
+                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Posisi</span>
+                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->position ?? '-' }}</span>
+                                </div>
+                                 <div
+                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
+                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Periode Magang</span>
+                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->internshipPeriod->name ?? '-' }}</span>
+                                </div>
+                            @else
+                                <div class="py-6 text-center text-sm text-gray-500">
+                                    Kamu belum memiliki magang yang sedang aktif.
+                                </div>
+                            @endif
+                        </div>
+                </div>
+                @endif
                 {{-- Logout --}}
-                <form method="POST" action="{{ route('logout') }}">
+                <!-- <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
                         class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-100 border-red-300     hover:bg-red-200 text-red-700 rounded-xl text-sm font-semibold cursor-pointer transition-colors border">
@@ -501,8 +576,9 @@
                         </svg>
                         Keluar dari Akun
                     </button>
-                </form>
+                </form> -->
             </div>
+        </div>
         </div>
     </div>
 

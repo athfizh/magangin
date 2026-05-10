@@ -208,7 +208,7 @@
             <div style="display: table-cell; width: 33%; text-align: center; vertical-align: top;">
                 <p style="font-size: 13px; margin: 0;">Pembimbing Lapangan,</p>
                 <div style="height: 70px; display: flex; align-items: center; justify-content: center;">
-                    @if($logbook->status === 'approved_by_dosen' && $logbook->application->mentor && $logbook->application->mentor->signature_path)
+                    @if($logbook->status === 'approved_by_mentor' && $logbook->application->mentor && $logbook->application->mentor->signature_path)
                         <img src="{{ public_path('storage/' . $logbook->application->mentor->signature_path) }}"
                             alt="Tanda Tangan Dosen"
                             style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">

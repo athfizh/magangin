@@ -391,14 +391,27 @@
             {{-- Search + Filter Bar --}}
             <div class="my-10">
                 <form method="GET" action="{{ route('home') }}#lowongan"
+                    id="home-filter-form"
                     class="flex flex-col sm:flex-row gap-3 bg-[#F3F4F4] border border-gray-200 rounded-lg p-3">
 
+                    {{-- Preserve other query params --}}
+                    @if(request('address'))
+                        <input type="hidden" name="address" value="{{ request('address') }}">
+                    @endif
+                    @if(request('status'))
+                        <input type="hidden" name="status" value="{{ request('status') }}">
+                    @endif
+
                     {{-- Search Input --}}
-                    <div class="flex items-center gap-2 flex-1 bg-white rounded-md px-4 py-2.5 border border-gray-200">
+                    <div class="flex items-center gap-2 flex-1 bg-white rounded-md px-4 py-2.5 border border-gray-200 focus-within:border-blue-400 transition-all">
                         <i class="ti ti-search text-gray-500 text-lg"></i>
                         <input type="text" name="search" value="{{ request('search') }}"
                             placeholder="Cari posisi, atau perusahaan..."
                             class="flex-1 text-sm text-slate-700 placeholder-slate-400 bg-transparent outline-none" />
+                        @if(request('search'))
+                            <a href="{{ route('home', request()->except('search', 'page')) }}#lowongan"
+                               class="text-gray-400 hover:text-gray-600 transition-colors no-underline">✕</a>
+                        @endif
                     </div>
 
                     {{-- Search Button --}}
@@ -409,39 +422,87 @@
                     </button>
                 </form>
 
-                {{-- Filter Panel (collapsed by default) --}}
-                <div class=" mt-2 bg-[#F3F4F4] border border-gray-200 rounded-lg p-4">
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {{-- Filter Panel --}}
+                <form method="GET" action="{{ route('home') }}#lowongan" id="home-filter-advanced">
+                    @if(request('search'))
+                        <input type="hidden" name="search" value="{{ request('search') }}">
+                    @endif
 
-                        <!-- <div>
-                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Lokasi</label>
-                            <select
-                                class="w-full bg-white border border-gray-200 rounded-md px-3 py-2 text-sm text-slate-600 outline-none">
-                                <option>Semua Kota</option>
-                                <option>Jakarta</option>
-                                <option>Bandung</option>
-                                <option>Surabaya</option>
-                                <option>Yogyakarta</option>
-                                <option>Remote</option>
-                            </select>
-                        </div> -->
-                        <div>
-                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Status</label>
-                            <select
-                                class="w-full bg-white border border-gray-200 rounded-md px-3 py-2 text-sm text-slate-600 outline-none">
-                                <option>Semua Status</option>
-                                <option>Buka</option>
-                                <option>Tutup</option>
-                            </select>
+                    <div class="mt-2 bg-[#F3F4F4] border border-gray-200 rounded-lg p-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+
+                            {{-- Filter: Lokasi (Provinsi dari API) --}}
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1.5">Lokasi</label>
+                                <select name="address"
+                                    onchange="document.getElementById('home-filter-advanced').submit()"
+                                    class="w-full bg-white border border-gray-200 rounded-md px-3 py-2 text-sm text-slate-600 outline-none focus:border-blue-400 transition-colors cursor-pointer">
+                                    <option value="">Semua Lokasi</option>
+                                    @foreach ($provinces as $prov)
+                                        <option value="{{ $prov }}" {{ request('address') === $prov ? 'selected' : '' }}>
+                                            {{ $prov }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            {{-- Filter: Status --}}
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1.5">Status</label>
+                                <select name="status"
+                                    onchange="document.getElementById('home-filter-advanced').submit()"
+                                    class="w-full bg-white border border-gray-200 rounded-md px-3 py-2 text-sm text-slate-600 outline-none focus:border-blue-400 transition-colors cursor-pointer">
+                                    <option value="">Semua Status</option>
+                                    <option value="buka" {{ request('status') === 'buka' ? 'selected' : '' }}>Buka</option>
+                                    <option value="tutup" {{ request('status') === 'tutup' ? 'selected' : '' }}>Tutup</option>
+                                </select>
+                            </div>
+
+                        </div>
+                        <div class="flex justify-end gap-2 mt-3 pt-3 border-t border-gray-200">
+                            <a href="{{ route('home') }}#lowongan"
+                               class="text-sm text-gray-500 hover:text-slate-700 px-3 py-2 rounded-md transition no-underline">
+                                Reset Filter
+                            </a>
+                            <!-- <button type="submit"
+                                class="text-sm bg-blue-700 text-white px-4 py-2 rounded-md hover:bg-blue-800 transition">
+                                Terapkan
+                            </button> -->
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2 mt-3 pt-3 border-t border-gray-200">
-                        <button class="text-sm text-gray-500 hover:text-slate-700 px-3 py-2 rounded-md transition">Reset
-                            Filter</button>
-                        <button
-                            class="text-sm bg-blue-700 text-white px-4 py-2 rounded-md hover:bg-blue-800 transition">Terapkan</button>
+                </form>
+
+                {{-- Active filter tags --}}
+                @if(request('search') || request('location') || request('status'))
+                    <div class="flex flex-wrap items-center gap-2 mt-3 text-sm text-gray-500">
+                        <i class="ti ti-filter text-blue-500"></i>
+                        <span>Filter aktif:</span>
+
+                        @if(request('search'))
+                            <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full text-xs font-medium">
+                                "{{ request('search') }}"
+                                <a href="{{ route('home', request()->except('search', 'page')) }}#lowongan"
+                                   class="hover:text-blue-900 no-underline">✕</a>
+                            </span>
+                        @endif
+
+                        @if(request('location'))
+                            <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full text-xs font-medium">
+                                📍 {{ request('location') }}
+                                <a href="{{ route('home', request()->except('location', 'page')) }}#lowongan"
+                                   class="hover:text-blue-900 no-underline">✕</a>
+                            </span>
+                        @endif
+
+                        @if(request('status'))
+                            <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full text-xs font-medium">
+                                Status: {{ request('status') === 'buka' ? 'Buka' : 'Tutup' }}
+                                <a href="{{ route('home', request()->except('status', 'page')) }}#lowongan"
+                                   class="hover:text-blue-900 no-underline">✕</a>
+                            </span>
+                        @endif
                     </div>
-                </div>
+                @endif
             </div>
 
             {{-- Notifikasi Session --}}
@@ -514,8 +575,8 @@
 
                         {{-- Deskripsi singkat --}}
                         @if($vacancy->description ?? null)
-                            <div class="text-gray-500 text-xs 2xl:text-sm">
-                                {!! Str::limit($vacancy->description, 100) !!}
+                            <div class="text-gray-500 text-xs 2xl:text-sm text-justify">
+                                {!! Str::limit($vacancy->description, 200) !!}
                             </div>
                         @endif
 
@@ -568,86 +629,6 @@
 
                         </div>
                     </article>
-                    <!-- <article
-                                                                        class="group bg-gray-50 border border-gray-200 rounded-xl p-5 hover:border-blue-300 transition duration-200 flex flex-col gap-4">
-
-                                                                        {{-- Header: Nama Perusahaan + Status Badge --}}
-                                                                        <div class="flex flex-wrap items-start justify-between">
-                                                                            <div>
-                                                                                <p class="text-sm text-slate-900 font-normal mb-2 flex items-center gap-1.5">
-                                                                                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor"
-                                                                                        viewBox="0 0 24 24">
-                                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                                                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.242-4.243a8 8 0 1111.314 0z">
-                                                                                        </path>
-                                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                                                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                                                                    </svg>
-                                                                                    {{ $vacancy->company_name }} &mdash; {{ $vacancy->location ?? 'Tidak menyebut lokasi' }}
-                                                                                </p>
-                                                                                <h3
-                                                                                    class="text-base lg:text-lg font-medium text-slate-900 group-hover:text-blue-700 transition duration-150 leading-snug truncate">
-                                                                                    {{ count($vacancy->position ?? []) > 0 ? $vacancy->position[0] : 'Open Position' }}
-                                                                                    @if (count($vacancy->position ?? []) > 1)
-                                                                                        <span class="text-sm text-slate-600 font-normal">
-                                                                                            +{{ count($vacancy->position) - 1 }}</span>
-                                                                                    @endif
-                                                                                </h3>
-                                                                            </div>
-                                                                        </div>
-
-                                                                        {{-- Tags --}}
-                                                                        <div class="flex flex-wrap gap-1.5 mt-1">
-                                                                            @foreach(array_slice($vacancy->position ?? [], 0, 3) as $pos)
-                                                                                <span
-                                                                                    class="text-xs text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full font-medium">{{ $pos }}</span>
-                                                                            @endforeach
-                                                                            @if (count($vacancy->position ?? []) > 3)
-                                                                                <span
-                                                                                    class="text-xs text-slate-500 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full font-medium">...</span>
-                                                                            @endif
-                                                                        </div>
-
-                                                                        {{-- Footer --}}
-                                                                        <div class="flex items-center justify-between mt-auto pt-4">
-                                                                            <div class="flex items-center gap-6">
-                                                                                <div class="space-y-1">
-                                                                                    <p class="text-xs text-slate-800 uppercase tracking-wide font-medium">Buka s/d</p>
-                                                                                    <p class="text-sm text-slate-600 font-normal">{{ $vacancy->end_date->format('d M Y') }}</p>
-                                                                                </div>
-                                                                                <div class="space-y-1">
-                                                                                    <p class="text-xs text-slate-800 uppercase tracking-wide font-medium">Kuota</p>
-                                                                                    <p class="text-sm text-slate-600 font-normal">{{ $vacancy->quota }}</p>
-                                                                                </div>
-                                                                            </div>
-
-                                                                            @auth
-                                                                                @if(auth()->user()->role === 'student')
-                                                                                    <a href="{{ route('vacancies.show', $vacancy) }}"
-                                                                                        class="inline-flex items-center gap-2 text-sm font-medium text-blue-700 hover:text-white border border-blue-200 hover:bg-blue-700 hover:border-blue-700 px-3 py-1.5 rounded-lg transition duration-200 no-underline">
-                                                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                                                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                                                        </svg>
-                                                                                        Lihat Detail
-                                                                                    </a>
-                                                                                @endif
-                                                                            @else
-                                                                                <a href="{{ route('vacancies.show', $vacancy) }}"
-                                                                                    class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:text-white border border-blue-200 hover:bg-blue-700 hover:border-blue-700 px-3 py-1.5 rounded-lg transition duration-200 no-underline">
-                                                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                                                    </svg>
-                                                                                    Lihat Detail
-                                                                                </a>
-                                                                            @endauth
-                                                                        </div>
-                                                                    </article> -->
                 @empty
                     <div
                         class="col-span-full py-20 flex flex-col items-center justify-center text-center bg-gray-50 border border-gray-100 rounded-2xl">
@@ -718,7 +699,9 @@
                         Mengapa Memilih <span class="text-blue-700">Magangin</span>
                     </h3>
                     <p class="text-gray-500 text-base 2xl:text-lg  mb-10 leading-relaxed max-w-3xl mx-auto ">
-                        <span class="font-semibold text-blue-700">Magangin</span> memudahkan kamu dalam mencari dan mendapatkan kesempatan magang yang sesuai dengan kebutuhan dan kualifikasi Kamu. Berikut beberapa keunggulan yang ditawarkan oleh platform kami:
+                        <span class="font-semibold text-blue-700">Magangin</span> memudahkan kamu dalam mencari dan
+                        mendapatkan kesempatan magang yang sesuai dengan kebutuhan dan kualifikasi Kamu. Berikut beberapa
+                        keunggulan yang ditawarkan oleh platform kami:
                     </p>
                 </div>
 
@@ -732,21 +715,21 @@
                 {{-- ─ 1. Terverifikasi Kampus ─ --}}
                 <div
                     class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm
-                                                                                                                                                    hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
-                                                                                                                                                    group cursor-default">
+                                                                                                                                                            hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
+                                                                                                                                                            group cursor-default">
                     <div
                         class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-4
-                                                                                                                                                        group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
+                                                                                                                                                                group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
                         <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955
-                                                                                                                                                             11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29
-                                                                                                                                                             9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                                                                                                                                                     11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29
+                                                                                                                                                                     9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                         </svg>
                     </div>
                     <h3
                         class="font-semibold text-slate-800 text-base mb-2
-                                                                                                                                                       group-hover:text-blue-700 transition-colors duration-200">
+                                                                                                                                                               group-hover:text-blue-700 transition-colors duration-200">
                         Terverifikasi Kampus
                     </h3>
                     <p class="text-sm text-gray-500 leading-relaxed">
@@ -758,22 +741,22 @@
                 {{-- ─ 2. Sesuai Kurikulum ─ --}}
                 <div
                     class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm
-                                                                                                                                                    hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
-                                                                                                                                                    group cursor-default">
+                                                                                                                                                            hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
+                                                                                                                                                            group cursor-default">
                     <div
                         class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-4
-                                                                                                                                                        group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
+                                                                                                                                                                group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
                         <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13
-                                                                                                                                                             C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477
-                                                                                                                                                             14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247
-                                                                                                                                                             18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                                                                                                                                                     C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477
+                                                                                                                                                                     14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247
+                                                                                                                                                                     18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                         </svg>
                     </div>
                     <h3
                         class="font-semibold text-slate-800 text-base mb-2
-                                                                                                                                                       group-hover:text-blue-700 transition-colors duration-200">
+                                                                                                                                                               group-hover:text-blue-700 transition-colors duration-200">
                         Sesuai Kurikulum
                     </h3>
                     <p class="text-sm text-gray-500 leading-relaxed">
@@ -782,25 +765,25 @@
                     </p>
                 </div>
 
-                
+
 
                 {{-- ─ 4. Surat Pengantar Otomatis (+ badge "Populer") ─ --}}
                 <div
                     class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm
-                                                                                                                                                    hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
-                                                                                                                                                    group cursor-default relative">
+                                                                                                                                                            hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
+                                                                                                                                                            group cursor-default relative">
                     <div
                         class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-4
-                                                                                                                                                        group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
+                                                                                                                                                                group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
                         <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0
-                                                                                                                                                             01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                                                                                                                                     01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                     </div>
                     <h3
                         class="font-semibold text-slate-800 text-base mb-2
-                                                                                                                                                       group-hover:text-blue-700 transition-colors duration-200">
+                                                                                                                                                               group-hover:text-blue-700 transition-colors duration-200">
                         Laporan Magang Digital
                     </h3>
                     <p class="text-sm text-gray-500 leading-relaxed">
@@ -812,22 +795,22 @@
                 {{-- ─ 5. Mentorship Support ─ --}}
                 <div
                     class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm
-                                                                                                                                                    hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
-                                                                                                                                                    group cursor-default">
+                                                                                                                                                            hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
+                                                                                                                                                            group cursor-default">
                     <div
                         class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-4
-                                                                                                                                                        group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
+                                                                                                                                                                group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
                         <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283
-                                                                                                                                                             -.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283
-                                                                                                                                                             .356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016
-                                                                                                                                                             0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                                                                                                                                                     -.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283
+                                                                                                                                                                     .356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016
+                                                                                                                                                                     0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </div>
                     <h3
                         class="font-semibold text-slate-800 text-base mb-2
-                                                                                                                                                       group-hover:text-blue-700 transition-colors duration-200">
+                                                                                                                                                               group-hover:text-blue-700 transition-colors duration-200">
                         Mentorship Support
                     </h3>
                     <p class="text-sm text-gray-500 leading-relaxed">

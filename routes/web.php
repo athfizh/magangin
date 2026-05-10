@@ -54,12 +54,13 @@ Route::middleware(['auth', 'student.only'])->group(function () {
     Route::post('/profile/logbooks', [ProfileController::class, 'storeLogbook'])->name('profile.logbooks.store');
     Route::get('/profile/logbooks/{logbook}', [ProfileController::class, 'showLogbook'])->name('profile.logbooks.show');
     Route::put('/profile/logbooks/{logbook}', [ProfileController::class, 'updateLogbook'])->name('profile.logbooks.update');
+    Route::delete('/profile/logbooks/{logbook}', [ProfileController::class, 'destroyLogbook'])->name('profile.logbooks.destroy');
 
     // Internship Routes
     Route::post('/vacancies/{vacancy}/apply', [InternshipController::class, 'apply'])->name('vacancies.apply');
 });
 
-// ─── PDF Routes (semua role yang sudah login) ─────────────────────────────────
+// PDF Routes (semua role yang sudah login) 
 Route::middleware('auth')->group(function () {
     Route::get('/logbooks/{logbook}/pdf', [LogbookPdfController::class, 'download'])
         ->name('logbooks.pdf');

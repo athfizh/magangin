@@ -23,8 +23,16 @@ class ProfileController extends Controller
 
         $applications = [];
         $periods = [];
-
         $logbooks = collect();
+        $activeApplication = null;
+
+        if ($tab === 'ringkasan') {
+            $activeApplication = $user->internshipApplications()
+                ->where('status', 'accepted')
+                ->with(['lecturer', 'mentor', 'vacancy.mitra'])
+                ->latest()
+                ->first();
+        }
 
         if ($tab === 'status') {
             $query = $user->internshipApplications()->with(['vacancy', 'internshipPeriod', 'lecturer']);
@@ -62,7 +70,7 @@ class ProfileController extends Controller
             }
         }
 
-        return view('profile.index', compact('user', 'profile', 'isStudent', 'tab', 'applications', 'periods', 'logbooks'));
+        return view('profile.index', compact('user', 'profile', 'isStudent', 'tab', 'applications', 'periods', 'logbooks', 'activeApplication'));
     }
 
     /**
@@ -389,5 +397,23 @@ class ProfileController extends Controller
         return redirect()
             ->route('profile.show', ['tab' => 'logbooks'])
             ->with('success', $message);
+    }
+
+    public function destroyLogbook(\App\Models\Logbook $logbook)
+    {
+        $user = auth()->user();
+        
+        // Ensure logbook belongs to student's application
+        $application = $user->internshipApplications()->where('id', $logbook->application_id)->first();
+        if (!$application) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $logbook->activities()->delete();
+        $logbook->delete();
+
+        return redirect()
+            ->route('profile.show', ['tab' => 'logbooks'])
+            ->with('success', 'Logbook berhasil dihapus.');
     }
 }
