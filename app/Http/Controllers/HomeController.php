@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Vacancy;
+use App\Models\InternshipPeriod;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class HomeController extends Controller
 {
@@ -12,31 +14,52 @@ class HomeController extends Controller
      */
     public function index(Request $request)
     {
-        $activePeriod = \App\Models\InternshipPeriod::where('is_active', true)->first();
+        $activePeriod = InternshipPeriod::where('is_active', true)->first();
 
         $query = Vacancy::query()
-            ->where('is_active', true)
             ->when($activePeriod, function ($q) use ($activePeriod) {
                 return $q->where('period_id', $activePeriod->id);
             }, function ($q) {
-                return $q->whereNull('id'); // Jika tidak ada periode aktif, jangan tampilkan data
+                return $q->whereNull('id'); // Tidak ada periode aktif → kosong
             })
-            ->whereDate('end_date', '>=', now()) // Hanya lowongan yang belum ditutup
-            ->with('coordinator');
+            ->with('mitra');
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
+        // Filter: pencarian berdasarkan nama posisi (JSON), nama mitra, atau deskripsi
+        if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                // Dalam Laravel JSON format disimpan dalam database, 'like' bisa mencocokkan string didalamnya
-                $q->where('company_name', 'like', "%{$search}%")
-                  ->orWhere('position', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                $q->where('description', 'like', "%{$search}%")
+                  ->orWhereRaw("LOWER(CAST(position AS CHAR)) LIKE ?", ['%' . strtolower($search) . '%'])
+                  ->orWhereHas('mitra', fn($m) => $m->where('name', 'like', "%{$search}%"));
             });
         }
 
-        // Ambil masimal 6 card terbaru
+        // Filter: lokasi berdasarkan mitra.address
+        if ($address = $request->input('address')) {
+            $query->whereHas('mitra', fn($m) => $m->where('address', 'like', "%{$address}%"));
+        }
+
+        // Filter: status buka/tutup
+        if ($status = $request->input('status')) {
+            if ($status === 'buka') {
+                $query->where('is_active', true)->whereDate('end_date', '>=', now());
+            } elseif ($status === 'tutup') {
+                $query->where(function ($q) {
+                    $q->where('is_active', false)->orWhereDate('end_date', '<', now());
+                });
+            }
+        }
+
         $vacancies = $query->orderBy('created_at', 'desc')->take(15)->get();
 
-        return view('home', compact('vacancies'));
+        // Ambil daftar provinsi dari API untuk dropdown filter lokasi
+        $provinces = [];
+        $response  = Http::timeout(5)->get('https://wilayah.id/api/provinces.json');
+        if ($response->successful()) {
+            foreach ($response->json('data') ?? [] as $prov) {
+                $provinces[] = $prov['name'];
+            }
+        }
+
+        return view('home', compact('vacancies', 'provinces'));
     }
 }

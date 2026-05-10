@@ -13,6 +13,7 @@ use Filament\Schemas\Schema;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ImageEntry;
+use Illuminate\Support\Facades\Http;
 
 class MitraForm
 {
@@ -42,41 +43,34 @@ class MitraForm
                             ->label('Jenis Industri')
                             ->options([
                                 'Software House' => 'Software House',
-                                'SaaS (Software as a Service)' => 'SaaS (Software as a Service)',
-                                'Startup Digital' => 'Startup Digital',
                                 'Fintech' => 'Fintech',
                                 'Edutech' => 'Edutech',
                                 'Healthtech' => 'Healthtech',
                                 'E-Commerce' => 'E-Commerce',
-                                'Artificial Intelligence (AI)' => 'Artificial Intelligence (AI)',
-                                'Cybersecurity' => 'Cybersecurity',
-                                'Game Development' => 'Game Development',
-                                'Mobile App Development' => 'Mobile App Development',
-                                'Web Development' => 'Web Development',
-                                'IT Consulting' => 'IT Consulting',
-                                'Cloud Computing' => 'Cloud Computing',
-                                'Data Analytics & Big Data' => 'Data Analytics & Big Data',
-                                'Internet of Things (IoT)' => 'Internet of Things (IoT)',
-                                'Blockchain & Web3' => 'Blockchain & Web3',
-                                'ERP & CRM Solutions' => 'ERP & CRM Solutions',
-                                'Digital Agency' => 'Digital Agency',
-                                'Telecommunication' => 'Telecommunication',
-                                'System Integrator' => 'System Integrator',
-                                'Robotics & Automation' => 'Robotics & Automation',
-                                'Computer Vision' => 'Computer Vision',
-                                'DevOps & Infrastructure' => 'DevOps & Infrastructure',
-                                'UI/UX Design' => 'UI/UX Design',
-                                'AI Startup' => 'AI Startup',
                                 'Lainnya' => 'Lainnya',
                             ])
                             ->searchable()
                             ->preload()
                             ->required()
                             ->columnSpan(1),
-                        Textarea::make('address')
-                            ->label('Lokasi/Alamat')
-                            ->default(null)
-                            ->columnSpanFull(),
+                        Select::make('address')->label('Provinsi')->options(function () {
+                            $response = Http::get('https://wilayah.id/api/provinces.json');
+
+                            if ($response->successful()) {
+                                $provinces = $response->json('data');
+
+                                // Ubah menjadi collection dan gunakan 'name' sebagai value dan label
+                                // Hasilnya: ['Banten' => 'Banten', 'DKI Jakarta' => 'DKI Jakarta']
+                                return collect($provinces)->pluck('name', 'name');
+                            }
+
+                            // Return array kosong jika API gagal dipanggil
+                            return [];
+                        })
+                            ->searchable()
+                            ->preload()
+                            ->required()
+                            ->columnSpan(1),
                     ])->columns(2)->columnSpanFull(),
 
                 Section::make("Data Mentor")
