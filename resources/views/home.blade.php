@@ -536,25 +536,31 @@
 
                         {{-- Header: Logo + Nama & Perusahaan --}}
                         <div class="flex items-start gap-3 mb-5">
-                            <div class="w-12 h-12 rounded-xl flex items-center justify-content-center shrink-0 overflow-hidden">
-                                @if($vacancy->mitra->logo)
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-blue-100">
+                                @if($vacancy->mitra?->logo)
                                     <img src="{{ asset('storage/' . $vacancy->mitra->logo) }}" alt="{{ $vacancy->mitra->name }}"
                                         class="w-full h-full object-cover">
                                 @else
-                                    <span class="text-white font-semibold text-sm flex items-center justify-center w-full h-full">
-                                        {{ strtoupper(substr($vacancy->mitra->name, 0, 2)) }}
+                                    <span class="text-blue-700 font-semibold text-sm flex items-center justify-center w-full h-full">
+                                        {{ strtoupper(substr($vacancy->mitra?->name ?? $vacancy->company_name ?? '??', 0, 2)) }}
                                     </span>
                                 @endif
                             </div>
                             <div class="flex-1 min-w-0">
+                                @php
+                                    $positions = $vacancy->position ?? [];
+                                    $firstPos  = count($positions) > 0
+                                        ? (is_array($positions[0]) ? ($positions[0]['name'] ?? 'Open Position') : (string) $positions[0])
+                                        : 'Open Position';
+                                @endphp
                                 <p class="text-base font-medium text-gray-900 leading-tight truncate">
-                                    {{ count($vacancy->position ?? []) > 0 ? $vacancy->position[0] : 'Open Position' }}
-                                    @if (count($vacancy->position ?? []) > 1)
+                                    {{ $firstPos }}
+                                    @if (count($positions) > 1)
                                         <span
-                                            class="ml-3.5 inline-flex text-xs 2xl:text-sm text-gray-800 font-medium bg-gray-100 items-center justify-center px-2 py-1 rounded-full">+{{ count($vacancy->position) - 1 }}</span>
+                                            class="ml-3.5 inline-flex text-xs 2xl:text-sm text-gray-800 font-medium bg-gray-100 items-center justify-center px-2 py-1 rounded-full">+{{ count($positions) - 1 }}</span>
                                     @endif
                                 </p>
-                                <p class="text-sm text-gray-500 mt-0.5">{{ $vacancy->mitra->name }}</p>
+                                <p class="text-sm text-gray-500 mt-0.5">{{ $vacancy->mitra?->name ?? $vacancy->company_name ?? '-' }}</p>
                             </div>
                         </div>
 
@@ -566,7 +572,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.242-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                 </svg>
-                                {{ $vacancy->mitra->address ?? 'Remote' }}
+                                {{ $vacancy->mitra?->address ?? $vacancy->location ?? 'Remote' }}
                             </span>
                             <span class="text-xs text-slate-500 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full">
                                 Magang
