@@ -39,6 +39,7 @@ class CreateDosen extends CreateRecord
     {
         $nip = $data['nip'];
         $isActive = (bool) ($data['is_active_user'] ?? true);
+        $role = $data['role'] ?? 'supervisor';
 
         // Password default = NIP jika tidak diisi
         $plainPassword = !empty($data['password']) ? $data['password'] : $nip;
@@ -46,12 +47,12 @@ class CreateDosen extends CreateRecord
         $user = User::create([
             'username' => $nip,
             'password' => Hash::make($plainPassword),
-            'role' => 'supervisor',
+            'role' => $role,
             'is_active' => $isActive,
         ]);
 
         // Hapus field virtual yang tidak ada di tabel dosens
-        unset($data['password'], $data['is_active_user']);
+        unset($data['password'], $data['is_active_user'], $data['role']);
 
         $data['user_id'] = $user->id;
 

@@ -120,14 +120,31 @@ class DosenResource extends Resource
                             ->helperText('Jika dinonaktifkan, dosen tidak dapat login.')
                             ->visible(fn($livewire) => $livewire instanceof Pages\CreateDosen),
 
+                        Forms\Components\Select::make('role')
+                            ->label('Role Akun')
+                            ->options([
+                                'supervisor' => 'Supervisor (Dosen Pembimbing)',
+                                'intern_coordinator' => 'Intern Coordinator (Koordinator Magang)',
+                            ])
+                            ->default('supervisor')
+                            ->required()
+                            ->visible(fn($livewire) => $livewire instanceof Pages\CreateDosen),
+
                         Forms\Components\Placeholder::make('username_info')
                             ->label('Username')
                             ->content(fn($record) => $record?->user?->username ?? '-')
                             ->visible(fn($livewire) => $livewire instanceof Pages\EditDosen),
 
-                        Forms\Components\Placeholder::make('role_info')
+                        Forms\Components\Select::make('role_edit')
                             ->label('Role Akun')
-                            ->content('Dosen Pembimbing')
+                            ->options([
+                                'supervisor' => 'Supervisor (Dosen Pembimbing)',
+                                'intern_coordinator' => 'Intern Coordinator (Koordinator Magang)',
+                            ])
+                            ->required()
+                            ->afterStateHydrated(function (Forms\Components\Select $component, $record) {
+                                $component->state($record?->user?->role ?? 'supervisor');
+                            })
                             ->visible(fn($livewire) => $livewire instanceof Pages\EditDosen),
                     ])
                     ->hidden(fn($livewire) => $livewire instanceof Pages\ViewDosen)
@@ -229,6 +246,28 @@ class DosenResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\TextColumn::make('user.username')
+                    ->label('Username')
+                    ->searchable()
+                    ->copyable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('user.role')
+                    ->label('Role Akun')
+                    ->badge()
+                    ->color(fn(string $state): string => match ($state) {
+                        'intern_coordinator' => 'warning',
+                        'supervisor' => 'success',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                        'intern_coordinator' => 'Koordinator Magang',
+                        'supervisor' => 'Dosen Pembimbing',
+                        default => $state,
+                    })
+                    ->sortable()
+                    ->toggleable(),
+
                 Tables\Columns\TextColumn::make('nip')
                     ->label('NIP')
                     ->searchable()

@@ -6,10 +6,13 @@ use App\Filament\Resources\DosenResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Notifications\Notification;
+use Illuminate\Support\HtmlString;
 
 class EditDosen extends EditRecord
 {
     protected static string $resource = DosenResource::class;
+
+    protected ?string $roleEditToSave = null;
 
     /**
      * Aksi header di halaman edit.
@@ -50,6 +53,15 @@ class EditDosen extends EditRecord
         return $this->getResource()::getUrl('index');
     }
 
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        if (isset($data['role_edit'])) {
+            $this->roleEditToSave = $data['role_edit'];
+            unset($data['role_edit']);
+        }
+        return $data;
+    }
+
     /**
      * Setelah record Dosen disimpan, sync NIP ke username di tabel users
      * agar selalu sinkron.
@@ -57,6 +69,11 @@ class EditDosen extends EditRecord
     protected function afterSave(): void
     {
         $record = $this->getRecord();
+
+        // Update role jika ada
+        if ($this->roleEditToSave && $record->user) {
+            $record->user->update(['role' => $this->roleEditToSave]);
+        }
 
         // Jika NIP berubah, update username di tabel users
         if ($record->wasChanged('nip') && $record->user) {
