@@ -21,6 +21,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Filament\Actions\Action;
 
 class KoordinatorPanelProvider extends PanelProvider
 {
@@ -33,6 +34,7 @@ class KoordinatorPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Blue,
             ])
+            ->brandName('Koordinator Magang Dashboard')
             ->discoverResources(in: app_path('Filament/Koordinator/Resources'), for: 'App\\Filament\\Koordinator\\Resources')
             ->discoverPages(in: app_path('Filament/Koordinator/Pages'), for: 'App\\Filament\\Koordinator\\Pages')
             ->pages([
@@ -40,9 +42,9 @@ class KoordinatorPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Koordinator/Widgets'), for: 'App\\Filament\\Koordinator\\Widgets')
             ->widgets([
-                UserInfoWidget::class,
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                \App\Filament\Koordinator\Widgets\KoordinatorStatsOverview::class,
+                \App\Filament\Koordinator\Widgets\KoordinatorApplicationsChart::class,
+                \App\Filament\Koordinator\Widgets\RecentApplicationsTable::class,
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -58,6 +60,12 @@ class KoordinatorPanelProvider extends PanelProvider
             ->authMiddleware([
                 FilamentAuthenticate::class,
                 EnsureRole::class . ':intern_coordinator',
-            ]);
+            ])->userMenuItems([
+                    Action::make('switch_to_dosen')
+                        ->label('Masuk Panel Dosen')
+                        ->url('/dosen')
+                        ->icon('heroicon-o-academic-cap')
+                        ->visible(fn(): bool => auth()->user()->dosen()->exists()),
+                ]);
     }
 }

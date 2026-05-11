@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -13,13 +14,15 @@ use App\Http\Controllers\Controller;
 class LoginController extends Controller
 {
     /**
-     * Show the unified login page.
+     * Tampilkan halaman login utama (untuk student, supervisor, intern_coordinator).
+     * Admin tidak dapat menggunakan halaman ini — diarahkan ke /admin/login.
+     * Jika user sudah login, langsung diarahkan ke dashboard sesuai role.
      *
-     * @return \Illuminate\View\View|\Illuminate\Http\RedirectResponse
+     * @return View|RedirectResponse
      */
-    public function showLogin(): \Illuminate\View\View|RedirectResponse
+    public function showLogin(): View|RedirectResponse
     {
-        // Already logged in → redirect to appropriate panel
+        // Sudah login → redirect ke dashboard masing-masing
         if (Auth::check()) {
             return $this->redirectByRole(Auth::user()->role);
         }
@@ -28,13 +31,15 @@ class LoginController extends Controller
     }
 
     /**
-     * Handle the login form submission.
-     * Redirects user to the correct panel based on their role.
+     * Proses form login dari halaman /login.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
+     * Hanya role student, supervisor, dan intern_coordinator yang diizinkan.
+     * Admin yang mencoba login di sini akan ditolak dan diarahkan ke /admin/login.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @param  Request  $request
+     * @return RedirectResponse
+     *
+     * @throws ValidationException
      */
     public function login(Request $request): RedirectResponse
     {
@@ -46,21 +51,28 @@ class LoginController extends Controller
         /** @var User|null $user */
         $user = User::where('username', $request->username)->first();
 
-        // Validate user exists and password matches
-        if (! $user || ! Hash::check($request->password, $user->password)) {
+        // Validasi user ada & password cocok (cek dulu sebelum role)
+        if (!$user || !Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'username' => 'Username atau password salah.',
             ]);
         }
 
-        // Reject inactive accounts
-        if (! $user->is_active) {
+        // Tolak admin — admin harus login melalui /admin/login
+        if ($user->role === 'admin') {
+            throw ValidationException::withMessages([
+                'username' => 'Akun admin tidak dapat login di sini. Gunakan halaman /admin/login.',
+            ]);
+        }
+
+        // Tolak akun yang tidak aktif
+        if (!$user->is_active) {
             throw ValidationException::withMessages([
                 'username' => 'Akun tidak aktif. Hubungi administrator.',
             ]);
         }
 
-        // Login and regenerate session to prevent session fixation
+        // Login berhasil — regenerate session untuk mencegah session fixation
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
@@ -68,10 +80,10 @@ class LoginController extends Controller
     }
 
     /**
-     * Log the user out and redirect to the login page.
+     * Logout user dan redirect ke halaman utama (/).
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
+     * @param  Request  $request
+     * @return RedirectResponse
      */
     public function logout(Request $request): RedirectResponse
     {
@@ -80,14 +92,21 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        // Redirect ke home, bukan ke /login
+        return redirect()->route('home');
     }
 
     /**
-     * Determine the redirect target based on the user's role.
+     * Tentukan URL redirect berdasarkan role user.
+     *
+     * Role mapping:
+     * - admin             → /admin (Filament admin panel)
+     * - supervisor        → /dosen (Filament dosen panel)
+     * - intern_coordinator → /koordinator (Filament koordinator panel)
+     * - student (default) → /profile
      *
      * @param  string  $role
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     private function redirectByRole(string $role): RedirectResponse
     {

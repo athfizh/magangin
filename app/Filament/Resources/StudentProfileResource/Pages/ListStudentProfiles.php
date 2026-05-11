@@ -10,10 +10,19 @@ class ListStudentProfiles extends ListRecords
 {
     protected static string $resource = StudentProfileResource::class;
 
-    protected function getHeaderActions(): array
+    // protected function getHeaderActions(): array
+    // {
+    //     return [
+    //         Actions\CreateAction::make()->label('Tambah Mahasiswa'),
+    //     ];
+    // }
+
+    public function getTitle(): string
     {
-        return [
-            Actions\CreateAction::make()->label('Tambah Mahasiswa'),
-        ];
+        return 'Daftar Mahasiswa';
+    }
+    public function getTableDescription(): string
+    {
+        return 'Menampilkan daftar mahasiswa aktif Jurusan Teknologi Informasi beserta informasi akademik dan akun.';
     }
 }

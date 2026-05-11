@@ -11,17 +11,22 @@
     @stack('styles')
 
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
 </head>
 
 <body>
 
     <x-navbar />
 
-    <main>
+    <main class="font-['Plus_Jakarta_Sans',sans-serif]">
         @yield('content')
     </main>
+
+    <x-footer />
 
     <!-- <footer>
         <p>&copy; {{ date('Y') }} MAGANGIN. Sistem Informasi Manajemen Magang.</p>

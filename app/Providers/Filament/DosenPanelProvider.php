@@ -21,6 +21,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Filament\Actions\Action;
 
 class DosenPanelProvider extends PanelProvider
 {
@@ -33,6 +34,7 @@ class DosenPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Blue,
             ])
+            ->brandName('Dosen Dashboard')
             ->discoverResources(in: app_path('Filament/Dosen/Resources'), for: 'App\\Filament\\Dosen\\Resources')
             ->discoverPages(in: app_path('Filament/Dosen/Pages'), for: 'App\\Filament\\Dosen\\Pages')
             ->pages([
@@ -40,9 +42,9 @@ class DosenPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Dosen/Widgets'), for: 'App\\Filament\\Dosen\\Widgets')
             ->widgets([
-                UserInfoWidget::class,
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                \App\Filament\Dosen\Widgets\DosenStatsOverview::class,
+                \App\Filament\Dosen\Widgets\DosenLogbookChart::class,
+                \App\Filament\Dosen\Widgets\RecentLogbooksTable::class,
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -57,7 +59,13 @@ class DosenPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 FilamentAuthenticate::class,
-                EnsureRole::class . ':supervisor',
-            ]);
+                EnsureRole::class . ':supervisor,intern_coordinator',
+            ])->userMenuItems([
+                    Action::make('switch_to_koordinator')
+                        ->label('Masuk Panel Koordinator')
+                        ->url('/koordinator')
+                        ->icon('heroicon-o-academic-cap')
+                        ->visible(fn(): bool => auth()->user()->role === 'intern_coordinator'),
+                ]);
     }
 }
