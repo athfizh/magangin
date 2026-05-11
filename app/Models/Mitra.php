@@ -34,13 +34,13 @@ class Mitra extends Model
     }
 
     /**
-     * Relasi: Mitra memiliki banyak aplikasi magang.
+     * Relasi: Mitra memiliki banyak aplikasi magang melalui lowongan.
      *
-     * @return HasMany<InternshipApplication, self>
+     * @return HasManyThrough<InternshipApplication, Vacancy, self>
      */
-    public function applications(): HasMany
+    public function applications(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
     {
-        return $this->hasMany(InternshipApplication::class);
+        return $this->hasManyThrough(InternshipApplication::class, Vacancy::class);
     }
 
     /**
