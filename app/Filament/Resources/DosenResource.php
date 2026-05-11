@@ -255,12 +255,12 @@ class DosenResource extends Resource
                 Tables\Columns\TextColumn::make('user.role')
                     ->label('Role Akun')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn(string $state): string => match ($state) {
                         'intern_coordinator' => 'warning',
                         'supervisor' => 'success',
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
                         'intern_coordinator' => 'Koordinator Magang',
                         'supervisor' => 'Dosen Pembimbing',
                         default => $state,
