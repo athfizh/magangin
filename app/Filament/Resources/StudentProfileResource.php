@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Imports\StudentProfileImporter;
 use App\Filament\Resources\StudentProfileResource\Pages;
 use App\Models\StudentProfile;
 use App\Models\User;
@@ -10,6 +11,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\ImportAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -316,6 +318,10 @@ class StudentProfileResource extends Resource
                     ->icon('heroicon-o-plus')
                     ->color('primary')
                     ->url(route('filament.admin.resources.student-profiles.create')),
+                ImportAction::make('importStudents')
+                    ->label('Import CSV')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->importer(StudentProfileImporter::class),
             ])
             ->actions([
 
@@ -359,11 +365,10 @@ class StudentProfileResource extends Resource
         $role = 'student';
         $isActive = $data['is_active_user'] ?? true;
 
-        $plainPassword = Str::random(12);
 
         $user = User::create([
             'username' => $nim,
-            'password' => Hash::make($plainPassword),
+            'password' => Hash::make($nim),
             'role' => $role,
             'is_active' => $isActive,
         ]);
@@ -374,7 +379,7 @@ class StudentProfileResource extends Resource
         unset($data['role'], $data['is_active_user']);
 
         // Flash credentials to show in afterCreate notification
-        session()->flash('new_user_password', $plainPassword);
+        session()->flash('new_user_password', $nim);
         session()->flash('new_user_username', $nim);
 
         return $data;

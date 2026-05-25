@@ -194,7 +194,7 @@
             <div style="display: table-cell; width: 33%; text-align: center; vertical-align: top;">
                 <p style="font-size: 13px; margin: 0;">Mahasiswa,</p>
                 <div style="height: 70px; display: flex; align-items: center; justify-content: center;">
-                    @if(in_array($logbook->status, ['submitted', 'approved_by_dosen']) && $profile->signature_path)
+                    @if($profile->signature_path)
                         <img src="{{ public_path('storage/' . $profile->signature_path) }}" alt="Tanda Tangan"
                             style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">
                     @endif
@@ -208,10 +208,14 @@
             <div style="display: table-cell; width: 33%; text-align: center; vertical-align: top;">
                 <p style="font-size: 13px; margin: 0;">Pembimbing Lapangan,</p>
                 <div style="height: 70px; display: flex; align-items: center; justify-content: center;">
-                    @if($logbook->status === 'approved_by_mentor' && $logbook->application->mentor && $logbook->application->mentor->signature_path)
-                        <img src="{{ public_path('storage/' . $logbook->application->mentor->signature_path) }}"
-                            alt="Tanda Tangan Dosen"
-                            style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">
+                    @if($logbook->mentor_approved_at)
+                        @if( $logbook->application->mentor && $logbook->application->mentor->signature_path)
+                            <img src="{{ public_path('storage/' . $logbook->application->mentor->signature_path) }}"
+                                alt="Tanda Tangan Pembimbing Lapangan"
+                                style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">
+                        @else
+                            <span style="font-style: italic; font-size: 13px; margin-top: 25px;">Disetujui</span>
+                        @endif
                     @endif
                 </div>
                 <p style="font-size: 13px; margin: 4px 0 0 0;">{{ $logbook->application->mentor->full_name ?? '...' }}
@@ -227,10 +231,14 @@
             <div style="display: table-cell; width: 33%; text-align: center; vertical-align: top;">
                 <p style="font-size: 13px; margin: 0;">Dosen Pembimbing,</p>
                 <div style="height: 70px; display: flex; align-items: center; justify-content: center;">
-                    @if($logbook->status === 'approved_by_dosen' && $logbook->application->lecturer && $logbook->application->lecturer->signature_path)
-                        <img src="{{ public_path('storage/' . $logbook->application->lecturer->signature_path) }}"
-                            alt="Tanda Tangan Dosen"
-                            style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">
+                    @if($logbook->dosen_approved_at)
+                        @if($logbook->application->lecturer && $logbook->application->lecturer->signature_path)
+                            <img src="{{ public_path('storage/' . $logbook->application->lecturer->signature_path) }}"
+                                alt="Tanda Tangan Dosen Pembimbing"
+                                style="height: 60px; width: 120px; margin-top: 5px; margin-bottom: 5px;">
+                        @else
+                            <span style="font-style: italic; font-size: 13px; margin-top: 25px;">Disetujui</span>
+                        @endif
                     @endif
                 </div>
                 <p style="font-size: 13px; margin: 4px 0 0 0;">{{ $logbook->application->lecturer->full_name ?? '...' }}
