@@ -161,7 +161,6 @@ class DosenResource extends Resource
                         Forms\Components\TextInput::make('nip')
                             ->label('NIP')
                             ->required()
-                            ->numeric()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50)
                             ->placeholder('Masukkan NIP dosen')
