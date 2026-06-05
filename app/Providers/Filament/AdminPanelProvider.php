@@ -3,9 +3,11 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\Login;
+use App\Filament\Widgets\AdminApplicationsChart;
+use App\Filament\Widgets\AdminStatsOverview;
+use App\Filament\Widgets\RecentAdminApplicationsTable;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\FilamentAuthenticate;
-use App\Filament\Widgets\UserInfoWidget;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -13,8 +15,6 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -55,11 +55,10 @@ class AdminPanelProvider extends PanelProvider
             ])
 
             //  Widgets 
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
-                UserInfoWidget::class,
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                AdminStatsOverview::class,
+                AdminApplicationsChart::class,
+                RecentAdminApplicationsTable::class,
             ])
 
             // Middleware 
