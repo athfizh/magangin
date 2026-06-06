@@ -28,8 +28,8 @@ class InternshipApplicationsTable
                     ->sortable()
                     ->weight('medium'),
 
-                Tables\Columns\TextColumn::make('vacancy.company_name')
-                    ->label('Lowongan')
+                Tables\Columns\TextColumn::make('vacancy.mitra.name')
+                    ->label('Mitra')
                     ->searchable()
                     ->sortable()
                     ->description(fn($record) => $record?->position ? 'Posisi: ' . $record->position : ''),
