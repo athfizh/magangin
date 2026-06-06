@@ -135,6 +135,6 @@ class InternshipController extends Controller
             'status'     => 'pending',
         ]);
 
-        return redirect()->route('vacancies.show', $vacancy)->with('success', 'Berhasil melamar ke ' . $vacancy->company_name . '!');
+        return redirect()->route('vacancies.show', $vacancy)->with('success', 'Berhasil melamar ke ' . $vacancy->mitra->name . '!');
     }
 }
