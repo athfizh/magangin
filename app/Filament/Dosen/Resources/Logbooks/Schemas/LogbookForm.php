@@ -90,7 +90,7 @@ class LogbookForm
                         Textarea::make('rejection_notes')
                             ->label('Catatan Penolakan')
                             ->columnSpanFull()
-                            ->hidden(fn($get) => $get('status') !== 'rejected'),
+                            ->hidden(fn($record, $get): bool => ($record?->status ?? $get('status')) !== 'rejected'),
                     ])->columnSpanFull(),
             ]);
     }

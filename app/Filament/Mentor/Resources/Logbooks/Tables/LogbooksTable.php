@@ -68,7 +68,6 @@ class LogbooksTable
                     ->label('Status')
                     ->options([
                         'submitted'          => 'Dikirim',
-                        'revised'            => 'Revisi Dikirim',
                         'approved_by_mentor' => 'Disetujui Mentor',
                         'rejected'           => 'Ditolak',
                     ]),

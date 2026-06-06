@@ -222,7 +222,7 @@ class InternshipApplicationForm
                                     // Create User account
                                     $user = User::create([
                                         'username' => $username,
-                                        'password' => Hash::make($data['full_name'] . 'secret'),
+                                        'password' => Hash::make($data['full_name']),
                                         'role' => 'mentor',
                                         'is_active' => true,
                                     ]);

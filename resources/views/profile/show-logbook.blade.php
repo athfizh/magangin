@@ -4,7 +4,7 @@
 @php
     function getJurusanNameShow($name): string
     {
-        return match ($name) { 'TI' => 'Teknik Informatika', 'SI' => 'Sistem Informasi', 'MI' => 'Manajemen Informatika', default => '-'};
+        return match ($name) { 'TI' => 'Teknik Informatika', 'SIB' => 'Sistem Informasi Bisnis', 'PPLS' => 'Pengembangan Piranti Lunak Situs', default => '-'};
     }
     $statusMap = [
         'draft' => ['label' => 'Draft', 'dot' => 'bg-gray-400', 'badge' => 'bg-gray-100 text-gray-600 border-gray-200'],
@@ -152,12 +152,12 @@
                         </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Mulai <span
-                                    class="text-red-500">*</span></label>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Mulai</label>
                             @if($editable)
-                                <input type="date" name="start_date" required
+                                <input type="date" name="start_date" id="startDate" readonly
                                     value="{{ $logbook->start_date->format('Y-m-d') }}"
-                                    class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)]">
+                                    class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-900 outline-none cursor-not-allowed">
+                                <p class="mt-1.5 text-xs text-gray-500">Otomatis dari tanggal aktivitas paling awal.</p>
                             @else
                                 <input type="text" value="{{ $logbook->start_date->isoFormat('D MMMM YYYY') }}" disabled
                                     class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg cursor-not-allowed bg-gray-50 text-gray-900 outline-none">
@@ -165,11 +165,11 @@
                         </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Akhir <span
-                                    class="text-red-500">*</span></label>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Akhir</label>
                             @if($editable)
-                                <input type="date" name="end_date" required value="{{ $logbook->end_date->format('Y-m-d') }}"
-                                    class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)]">
+                                <input type="date" name="end_date" id="endDate" readonly value="{{ $logbook->end_date->format('Y-m-d') }}"
+                                    class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-900 outline-none cursor-not-allowed">
+                                <p class="mt-1.5 text-xs text-gray-500">Otomatis dari tanggal aktivitas paling akhir.</p>
                             @else
                                 <input type="text" value="{{ $logbook->end_date->isoFormat('D MMMM YYYY') }}" disabled
                                     class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg cursor-not-allowed bg-gray-50 text-gray-900 outline-none">
@@ -208,6 +208,22 @@
                 </div>
 
                 <div class="p-6 bg-white border-r border-b border-l border-gray-200 rounded-b-lg">
+                    @if($editable)
+                        <div class="mb-5 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+                            <svg class="mt-0.5 h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 20h9" />
+                                <path d="M12 4h9" />
+                                <path d="M4 9h16" />
+                                <path d="M4 15h16" />
+                                <path d="M4 4v16" />
+                            </svg>
+                            <div>
+                                <p class="font-semibold">Logbook sebaiknya berisi minimal 7 hari kegiatan atau 1 minggu.</p>
+                                <p class="mt-1 text-blue-700">Tanggal mulai dan tanggal akhir akan dihitung otomatis dari baris aktivitas pertama dan terakhir berdasarkan tanggal yang diisi.</p>
+                            </div>
+                        </div>
+                    @endif
                     <div class="overflow-x-auto border border-gray-200 rounded-xl bg-white">
                         <table class="w-full text-left border-collapse" id="activitiesTable">
                             <thead>
@@ -315,14 +331,16 @@
                         </a>
 
                     @else
-                        <button type="submit" name="action" value="draft"
-                            class="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-700 bg-white border border-gray-300 cursor-pointer hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-100 transition-all flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-                            </svg>
-                            Simpan Draft
-                        </button>
+                        @if($logbook->status !== 'rejected')
+                            <button type="submit" name="action" value="draft"
+                                class="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-700 bg-white border border-gray-300 cursor-pointer hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-100 transition-all flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                                </svg>
+                                Simpan Draft
+                            </button>
+                        @endif
                         <button type="submit" name="action" value="submit"
                             class="px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-blue-700 border-none cursor-pointer hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100 transition-all flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -370,7 +388,19 @@
                 document.addEventListener('DOMContentLoaded', function () {
                     const tbody = document.getElementById('tableBody');
                     const addRowBtn = document.getElementById('addRowBtn');
+                    const startDateInput = document.getElementById('startDate');
+                    const endDateInput = document.getElementById('endDate');
                     let rowCount = {{ $logbook->activities->count() }};
+
+                    function syncLogbookDateRange() {
+                        const dates = Array.from(tbody.querySelectorAll('input[type="date"]'))
+                            .map(input => input.value)
+                            .filter(Boolean)
+                            .sort();
+
+                        startDateInput.value = dates[0] || '';
+                        endDateInput.value = dates[dates.length - 1] || '';
+                    }
 
                     addRowBtn.addEventListener('click', function () {
                         const tr = document.createElement('tr');
@@ -405,6 +435,13 @@
                         tbody.appendChild(tr);
                         rowCount++;
                         updateDeleteButtons();
+                        syncLogbookDateRange();
+                    });
+
+                    tbody.addEventListener('change', function (e) {
+                        if (e.target.matches('input[type="date"]')) {
+                            syncLogbookDateRange();
+                        }
                     });
 
                     tbody.addEventListener('click', function (e) {
@@ -412,6 +449,7 @@
                         if (btn && !btn.disabled) {
                             btn.closest('tr').remove();
                             updateDeleteButtons();
+                            syncLogbookDateRange();
                         }
                     });
 
@@ -426,6 +464,7 @@
                     }
 
                     updateDeleteButtons();
+                    syncLogbookDateRange();
                 });
             </script>
         @endpush

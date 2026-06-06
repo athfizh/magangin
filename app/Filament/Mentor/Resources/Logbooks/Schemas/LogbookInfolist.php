@@ -68,6 +68,7 @@ class LogbookInfolist
                         TextEntry::make('rejection_notes')
                             ->label('Catatan Penolakan')
                             ->columnSpanFull()
+                            ->hidden(fn($record): bool => $record?->status !== 'rejected')
                             ->placeholder('-'),
                     ])
                     ->columnSpanFull(),

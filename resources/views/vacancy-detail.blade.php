@@ -100,7 +100,7 @@
             {{-- Notification --}}
             @if (session('success'))
                 <div
-                    class="mb-6 flex items-start gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
+                    class="mt-5 mb-6 flex items-start gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
                     <i class="ti ti-circle-check mt-0.5 text-lg"></i>
                     <p>{{ session('success') }}</p>
                 </div>
@@ -108,13 +108,13 @@
 
             @if (session('error'))
                 <div
-                    class="mb-6 flex items-start gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800 ring-1 ring-red-200">
+                    class="mt-5 mb-6 flex items-start gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800 ring-1 ring-red-200">
                     <i class="ti ti-alert-circle mt-0.5 text-lg"></i>
                     <p>{{ session('error') }}</p>
                 </div>
             @endif
 
-            <div class="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
+            <div class="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start mt-10">
                 {{-- Main Content --}}
                 <main class="space-y-6">
                     <section class="rounded-2xl bg-white p-6 ring-1 ring-slate-200">

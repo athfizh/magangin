@@ -55,6 +55,7 @@ class EditProfile extends Page implements HasForms
             ->components([
                 Section::make('Data Mentor')
                     ->description('Informasi profil Anda sebagai mentor.')
+                    ->icon('heroicon-o-identification')
                     ->columns(2)
                     ->schema([
                         TextInput::make('full_name')
@@ -91,6 +92,7 @@ class EditProfile extends Page implements HasForms
                     ]),
 
                 Section::make('Keamanan Akun')
+                    ->icon('heroicon-o-lock-closed')
                     ->columns(2)
                     ->schema([
                         TextInput::make('username')

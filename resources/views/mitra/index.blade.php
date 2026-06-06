@@ -196,17 +196,17 @@
                             @if($mitra->address)
                                 <div class="flex items-start gap-2 mb-4">
                                     <i class="ti ti-map-pin text-gray-400 text-sm mt-0.5 shrink-0"></i>
-                                    <p class="text-xs text-gray-500 leading-relaxed line-clamp-2">{{ $mitra->address }}</p>
+                                    <p class="text-xs md:text-sm text-gray-500 leading-relaxed line-clamp-2">{{ $mitra->address }}</p>
                                 </div>
                             @endif
                             {{-- Industry  --}}
                             @if($mitra->industry_type)
                                 <div class="flex items-start gap-2 mb-4">
                                     <i class="ti ti-building-factory-2 text-gray-400 text-sm mt-0.5 shrink-0"></i>
-                                    <p class="text-xs text-gray-500 leading-relaxed line-clamp-2">{{ $mitra->industry_type }}</p>
+                                    <p class="text-xs md:text-sm text-gray-500 leading-relaxed line-clamp-2">{{ $mitra->industry_type }}</p>
                                 </div>
                             @else
-                                <span class="text-xs text-gray-400">—</span>
+                                <span class="text-xs md:text-sm text-gray-400">—</span>
                             @endif
                         </article>
                     @endforeach

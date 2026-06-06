@@ -17,16 +17,16 @@
 /* ─────────────────────────────────────────────────────────────
    1. SIDEBAR BACKGROUND — white (light) / slate-900 (dark)
    ───────────────────────────────────────────────────────────── */
-.fi-sidebar {
+.fi-sidebar,
+.fi-sidebar-header {
     background-color: #ffffff;
     border-right: 1px solid #e2e8f0;
 }
 
-@media (prefers-color-scheme: dark) {
-    .fi-sidebar {
-        background-color: #0f172a;
-        border-right-color: #1e293b;
-    }
+.dark .fi-sidebar,
+.dark .fi-sidebar-header {
+    background-color: #0f172a;
+    border-right-color: #1e293b;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -49,6 +49,15 @@
     color: #1D4ED8 !important;
 }
 
+.dark .fi-sidebar-item.fi-active>.fi-sidebar-item-btn {
+    background-color: #172554 !important;
+}
+
+.dark .fi-sidebar-item.fi-active>.fi-sidebar-item-btn .fi-sidebar-item-label,
+.dark .fi-sidebar-item.fi-active>.fi-sidebar-item-btn .fi-sidebar-item-icon {
+    color: #93c5fd !important;
+}
+
 /* Hover on non-active items */
 .fi-sidebar-item:not(.fi-active)>.fi-sidebar-item-btn:hover {
     background-color: #eff6ff;
@@ -56,20 +65,18 @@
     border-radius: 0.5rem;
 }
 
-@media (prefers-color-scheme: dark) {
-    .fi-sidebar-item:not(.fi-active)>.fi-sidebar-item-btn:hover {
-        background-color: #1e3a5e;
-        border-radius: 0.5rem;
-    }
+.dark .fi-sidebar-item:not(.fi-active)>.fi-sidebar-item-btn:hover {
+    background-color: #1e3a5e;
+    border-radius: 0.5rem;
+}
 
-    /* Non-active item text/icon in dark mode */
-    .fi-sidebar-item:not(.fi-active)>.fi-sidebar-item-btn .fi-sidebar-item-label {
-        color: #cbd5e1;
-    }
+/* Non-active item text/icon in dark mode */
+.dark .fi-sidebar-item:not(.fi-active)>.fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: #cbd5e1;
+}
 
-    .fi-sidebar-item:not(.fi-active)>.fi-sidebar-item-btn .fi-sidebar-item-icon {
-        color: #94a3b8;
-    }
+.dark .fi-sidebar-item:not(.fi-active)>.fi-sidebar-item-btn .fi-sidebar-item-icon {
+    color: #94a3b8;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -92,25 +99,23 @@
     color: #94a3b8;
 }
 
-@media (prefers-color-scheme: dark) {
-    .fi-sidebar-group-label {
-        color: #64748b;
-    }
+.dark .fi-sidebar-group-label {
+    color: #64748b;
 }
 
 /* ─────────────────────────────────────────────────────────────
    5. TOPBAR / HEADER — clean modern look
    ───────────────────────────────────────────────────────────── */
-.fi-topbar {
+.fi-topbar,
+.fi-topbar nav {
     background-color: #ffffff;
     backdrop-filter: blur(8px);
 }
 
-@media (prefers-color-scheme: dark) {
-    .fi-topbar {
-        background-color: #0f172a;
-        border-bottom-color: #1e293b;
-    }
+.dark .fi-topbar,
+.dark .fi-topbar nav {
+    background-color: #0f172a;
+    border-bottom-color: #1e293b;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -122,9 +127,7 @@
     letter-spacing: -0.02em;
 }
 
-@media (prefers-color-scheme: dark) {
-    .fi-logo {
-        color: #60a5fa !important;
-        /* blue-400 */
-    }
+.dark .fi-logo {
+    color: #60a5fa !important;
+    /* blue-400 */
 }

@@ -13,6 +13,8 @@ use Filament\Schemas\Schema;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ImageEntry;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Facades\Http;
 
 class MitraForm
@@ -25,6 +27,25 @@ class MitraForm
                     ->description('Informasi mengenai mitra.')
                     ->icon('heroicon-o-building-office-2')
                     ->schema([
+                        \Filament\Forms\Components\Placeholder::make('logo_preview')
+                            ->label('Logo Saat Ini')
+                            ->content(function ($record): HtmlString {
+                                if (! $record?->logo || ! Storage::disk('public')->exists($record->logo)) {
+                                    return new HtmlString('<span class="text-sm text-gray-500 dark:text-gray-400">Belum ada logo mitra.</span>');
+                                }
+
+                                $url = Storage::disk('public')->url($record->logo);
+                                $name = e($record->name ?? 'Mitra');
+
+                                return new HtmlString(
+                                    '<div class="flex items-center gap-4">'
+                                    . '<img src="' . e($url) . '" alt="Logo ' . $name . '" class="rounded-lg object-contain bg-white p-2 ring-1 ring-gray-200 dark:ring-gray-700" style="width: 7rem; height: 7rem; object-fit: contain;">'
+                                    . '</div>'
+                                );
+                            })
+                            ->visible(fn($livewire) => $livewire instanceof \App\Filament\Koordinator\Resources\Mitras\Pages\EditMitra)
+                            ->columnSpan(1),
+
                         FileUpload::make('logo')
                             ->label('Logo Mitra')
                             ->disk('public')
@@ -33,8 +54,9 @@ class MitraForm
                             ->image()
                             ->imageEditor()
                             ->avatar()
+                            ->dehydrated(fn($state): bool => filled($state))
                             ->helperText('Maks. 2 MB. Format JPG / PNG.')
-                            ->columnSpanFull(),
+                            ->columnSpan(fn($livewire) => $livewire instanceof \App\Filament\Koordinator\Resources\Mitras\Pages\CreateMitra ? 2 : 1),
                         TextInput::make('name')
                             ->label('Nama Mitra')
                             ->required()

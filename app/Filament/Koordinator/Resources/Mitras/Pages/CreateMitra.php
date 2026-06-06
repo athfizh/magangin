@@ -37,7 +37,7 @@ class CreateMitra extends CreateRecord
                 // Create USER FIRST
                 $user = User::create([
                     'username' => $mentorData['full_name'],
-                    'password' => Hash::make($mentorData['full_name'] . 'secret'),
+                    'password' => Hash::make($mentorData['full_name']),
                     'role' => 'mentor',
                     'is_active' => true,
                 ]);

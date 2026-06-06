@@ -87,7 +87,7 @@ class MahasiswaBimbinganInfolist
                                 if ($path) {
                                     $url = Storage::disk('public')->url($path);
                                     return new HtmlString(
-                                        "<a href='{$url}' target='_blank' style='color:rgb(217,119,6);text-decoration:underline;'>Lihat / Download CV</a>"
+                                        "<a href='{$url}' target='_blank' style='color:rgb(37,99,235);text-decoration:underline;'>Lihat / Download CV</a>"
                                     );
                                 }
                                 return '—';
@@ -101,7 +101,7 @@ class MahasiswaBimbinganInfolist
                                 if ($path) {
                                     $url = Storage::disk('public')->url($path);
                                     return new HtmlString(
-                                        "<a href='{$url}' target='_blank' style='color:rgb(217,119,6);text-decoration:underline;'>Lihat / Download KHS</a>"
+                                        "<a href='{$url}' target='_blank' style='color:rgb(37,99,235);text-decoration:underline;'>Lihat / Download KHS</a>"
                                     );
                                 }
                                 return '—';
@@ -114,7 +114,7 @@ class MahasiswaBimbinganInfolist
                                 $url = $record?->student?->studentProfile?->portofolio_url;
                                 if ($url) {
                                     return new HtmlString(
-                                        "<a href='{$url}' target='_blank' style='color:rgb(217,119,6);text-decoration:underline;'>Buka Portofolio</a>"
+                                        "<a href='{$url}' target='_blank' style='color:rgb(37,99,235);text-decoration:underline;'>Buka Portofolio</a>"
                                     );
                                 }
                                 return '—';

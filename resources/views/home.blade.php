@@ -775,7 +775,7 @@
 
                         {{-- Header: Logo + Nama & Perusahaan --}}
                         <div class="flex items-start gap-3 mb-5">
-                            <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-blue-100">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
                                 @if($vacancy->mitra?->logo)
                                     <img src="{{ asset('storage/' . $vacancy->mitra->logo) }}" alt="{{ $vacancy->mitra->name }}"
                                         class="w-full h-full object-cover">
@@ -796,7 +796,7 @@
                                     {{ $firstPos }}
                                     @if (count($positions) > 1)
                                         <span
-                                            class="ml-3.5 inline-flex text-xs 2xl:text-sm text-gray-800 font-medium bg-gray-100 items-center justify-center px-2 py-1 rounded-full">+{{ count($positions) - 1 }}</span>
+                                            class="ml-3.5 inline-flex text-xs md:text-sm text-gray-800 font-medium bg-gray-100 items-center justify-center px-2 py-1 rounded-full">+{{ count($positions) - 1 }}</span>
                                     @endif
                                 </p>
                                 <p class="text-sm text-gray-500 mt-0.5">{{ $vacancy->mitra?->name ?? $vacancy->company_name ?? '-' }}</p>
@@ -806,27 +806,27 @@
                         {{-- Tags: Lokasi, Gaji, Tipe --}}
                         <div class="flex flex-wrap gap-1.5 mb-5">
                             <span
-                                class="inline-flex items-center gap-1 text-xs text-slate-500 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full">
+                                class="inline-flex items-center gap-1 text-xs md:text-sm text-slate-500 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.242-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                 </svg>
                                 {{ $vacancy->mitra?->address ?? $vacancy->location ?? 'Remote' }}
                             </span>
-                            <span class="text-xs text-slate-500 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full">
+                            <span class="text-xs md:text-sm text-slate-500 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full">
                                 Magang
                             </span>
                         </div>
 
                         {{-- Deskripsi singkat --}}
                         @if($vacancy->description ?? null)
-                            <div class="text-gray-500 text-xs lg:text-sm text-justify">
+                            <div class="text-gray-500 text-xs md:text-sm text-justify">
                                 {!! Str::limit($vacancy->description, 200) !!}
                             </div>
                         @endif
 
                         {{-- Info buka & kuota --}}
-                        <p class="text-xs lg:text-sm text-gray-400 mt-5 mb-5">
+                        <p class="text-xs md:text-sm text-gray-400 mt-5 mb-5">
                             <span class="text-gray-600 font-medium">Buka s/d:</span> {{ $vacancy->end_date->format('d M Y') }}
                             &nbsp;&nbsp;&nbsp;
                             <span class="text-gray-600 font-medium">Kuota:</span> {{ $vacancy->quota }}
