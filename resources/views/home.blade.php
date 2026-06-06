@@ -2,29 +2,153 @@
 
 @section('title', 'MAGANGIN - Sistem Informasi Manajemen Magang')
 
+@push('styles')
+    <style>
+        @keyframes heroFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes heroPop {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .animate-fade-up {
+            animation: heroFadeUp 0.7s ease-out both;
+        }
+
+        .animate-pop {
+            animation: heroPop 0.65s ease-out both;
+        }
+
+        .delay-100 {
+            animation-delay: 100ms;
+        }
+
+        .delay-200 {
+            animation-delay: 200ms;
+        }
+
+        .delay-300 {
+            animation-delay: 300ms;
+        }
+
+        .delay-400 {
+            animation-delay: 400ms;
+        }
+
+        .delay-500 {
+            animation-delay: 500ms;
+        }
+
+        .delay-600 {
+            animation-delay: 600ms;
+        }
+
+        .delay-700 {
+            animation-delay: 700ms;
+        }
+
+        @media (min-width: 1024px) {
+            @keyframes heroFloat {
+
+                0%,
+                100% {
+                    transform: translate3d(0, 0, 0);
+                }
+
+                50% {
+                    transform: translate3d(0, -12px, 0);
+                }
+            }
+
+            @keyframes heroFloatShift {
+
+                0%,
+                100% {
+                    transform: translate3d(0, 0, 0);
+                }
+
+                50% {
+                    transform: translate3d(8px, -10px, 0);
+                }
+            }
+
+            @keyframes heroFloatSlow {
+
+                0%,
+                100% {
+                    transform: translate3d(0, 0, 0);
+                }
+
+                50% {
+                    transform: translate3d(-6px, -14px, 0);
+                }
+            }
+
+            .card-float {
+                animation: heroPop 0.65s ease-out both, heroFloat 5.6s ease-in-out 0.9s infinite;
+                will-change: transform;
+            }
+
+            .card-float-delay {
+                animation: heroPop 0.65s ease-out both, heroFloatShift 6.4s ease-in-out 1.1s infinite;
+                will-change: transform;
+            }
+
+            .card-float-slow {
+                animation: heroPop 0.65s ease-out both, heroFloatSlow 7.2s ease-in-out 1.3s infinite;
+                will-change: transform;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-fade-up,
+            .animate-pop,
+            .card-float,
+            .card-float-delay,
+            .card-float-slow {
+                animation: none !important;
+            }
+        }
+    </style>
+@endpush
 
 @section('content')
 
     <!-- Hero Section -->
     <section class="relative overflow-hidden bg-white">
 
-        <!-- Background blobs -->
+        <!-- Grid background -->
         <div
-            class="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-50 rounded-full opacity-60 blur-3xl -translate-y-1/3 translate-x-1/4 pointer-events-none">
+            class="absolute inset-0 pointer-events-none opacity-70 [background-image:linear-gradient(rgba(37,99,235,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(37,99,235,0.08)_1px,transparent_1px)] [background-size:44px_44px]">
         </div>
-        <div
-            class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-indigo-50 rounded-full opacity-50 blur-3xl translate-y-1/2 -translate-x-1/4 pointer-events-none">
-        </div>
+        <div class="absolute inset-0 pointer-events-none bg-gradient-to-b from-white/70 via-white/90 to-white"></div>
 
-        <div class="relative max-w-[1400px] mx-auto px-6 md:px-12 lg:px-20 pt-16 pb-20 md:pt-20 md:pb-28">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+        <div class="relative max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 lg:px-20 pt-12 pb-16 md:pt-18 md:pb-24">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-10 items-center">
 
                 <!-- LEFT: Text Content -->
-                <div class="flex flex-col gap-6">
+                <div class="flex flex-col gap-8 text-center lg:text-left">
 
                     <!-- Badge -->
                     <div
-                        class="animate-fade-up delay-100 inline-flex self-start items-center gap-2 bg-amber-50 border border-amber-200 text-amber-700 text-sm font-semibold px-4 py-2 rounded-full">
+                        class="animate-fade-up delay-100 inline-flex self-center lg:self-start items-center gap-2 bg-amber-50 border border-amber-200 text-amber-700 text-sm font-semibold px-4 py-2 rounded-full">
                         <span class="text-amber-500 text-xs">✦</span>
                         JTI Career Center
                         <span class="text-amber-500 text-xs">✦</span>
@@ -69,30 +193,30 @@
                     </div>
 
                     <!-- Stats row -->
-                    <div class="animate-fade-up delay-500 flex flex-wrap gap-6 pt-2">
+                    <div class="animate-fade-up delay-500 flex flex-wrap gap-6 pt-2 justify-center md:justify-start">
                         <div class="flex flex-col">
-                            <span class="text-2xl font-extrabold text-gray-900">240+</span>
+                            <span class="text-2xl font-extrabold text-gray-900 mb-2">240+</span>
                             <span class="text-xs text-gray-500 font-normal">Lowongan Tersedia</span>
                         </div>
                         <div class="w-px bg-gray-200"></div>
                         <div class="flex flex-col">
-                            <span class="text-2xl font-extrabold text-gray-900">1,200+</span>
+                            <span class="text-2xl font-extrabold text-gray-900 mb-2">1,200+</span>
                             <span class="text-xs text-gray-500 font-normal">Mahasiswa Terdaftar</span>
                         </div>
                         <div class="w-px bg-gray-200"></div>
                         <div class="flex flex-col">
-                            <span class="text-2xl font-extrabold text-gray-900">98%</span>
+                            <span class="text-2xl font-extrabold text-gray-900 mb-2">98%</span>
                             <span class="text-xs text-gray-500 font-normal">Kepuasan Pengguna</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- RIGHT: Visual Cards -->
-                <div class="relative flex items-center justify-center min-h-[420px] lg:min-h-[480px]">
+                <div class="hidden lg:flex relative items-center justify-center min-h-[420px] lg:min-h-[480px]">
 
                     <!-- Main person card (top right) -->
                     <div
-                        class="animate-pop delay-300 card-float absolute top-0 right-0 lg:right-4 w-40 h-44 md:w-48 md:h-52 rounded-2xl overflow-hidden shadow-xl border-2 border-white">
+                        class="animate-pop delay-300 card-float absolute top-6 right-7 w-32 h-36 sm:top-0 sm:right-0 sm:w-40 sm:h-44 md:w-48 md:h-52 lg:right-4 rounded-2xl overflow-hidden shadow-xl border-2 border-white">
                         <div
                             class="w-full h-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-end justify-center p-2">
                             <!-- Illustrated person silhouette -->
@@ -111,7 +235,7 @@
 
                     <!-- Person 2 card (bottom left) -->
                     <div
-                        class="animate-pop delay-500 card-float-delay absolute bottom-10 left-0 lg:left-16 w-36 h-40 md:w-44 md:h-48 rounded-2xl overflow-hidden shadow-xl border-2 border-white">
+                        class="animate-pop delay-500 card-float-delay absolute bottom-4 left-8 w-28 h-32 sm:bottom-10 sm:left-0 sm:w-36 sm:h-40 md:w-44 md:h-48 lg:left-16 rounded-2xl overflow-hidden shadow-xl border-2 border-white">
                         <div
                             class="w-full h-full bg-gradient-to-br from-pink-100 to-rose-200 flex items-end justify-center p-2">
                             <svg viewBox="0 0 110 130" class="w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -127,8 +251,8 @@
 
                     <!-- Floating card: Available Jobs -->
                     <div
-                        class="animate-pop delay-200 card-float-slow absolute top-6 left-4 lg:left-20 bg-white rounded-2xl shadow-lg border border-gray-100 px-4 py-3 flex items-center gap-3 min-w-[160px]">
-                        <div class="w-9 h-9 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                        class="animate-pop delay-200 card-float-slow absolute top-2 left-0 sm:top-6 sm:left-4 lg:left-20 bg-white rounded-lg sm:rounded-2xl shadow-lg border border-gray-100 px-3 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 min-w-[145px] sm:min-w-[160px]">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 bg-purple-100 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
                             <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -148,8 +272,8 @@
 
                     <!-- Floating card: Resume Builder -->
                     <div
-                        class="animate-pop delay-400 card-float absolute top-[50%] left-8 lg:left-4 bg-white rounded-2xl shadow-lg border border-gray-100 px-4 py-3 flex items-center gap-3 min-w-[150px] -translate-y-1/2">
-                        <div class="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                        class="animate-pop delay-400 card-float absolute top-[48%] left-0 sm:left-8 lg:left-4 bg-white rounded-lg sm:rounded-2xl shadow-lg border border-gray-100 px-3 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 min-w-[140px] sm:min-w-[150px]">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 bg-green-100 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
                             <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -163,7 +287,7 @@
 
                     <!-- Floating card: Company logos -->
                     <div
-                        class="animate-pop delay-600 card-float-delay absolute top-[42%] right-0 lg:right-2 bg-white rounded-2xl shadow-lg border border-gray-100 px-4 py-3 -translate-y-1/2">
+                        class="animate-pop delay-600 card-float-delay hidden sm:block absolute top-[42%] right-0 lg:right-2 bg-white rounded-2xl shadow-lg border border-gray-100 px-4 py-3">
                         <p class="text-[10px] text-gray-400 font-medium mb-2">Partner Companies</p>
                         <div class="flex items-center gap-2">
                             <!-- Heart/Kerjabilitas-like icon -->
@@ -195,9 +319,9 @@
 
                     <!-- Floating card: Free Training -->
                     <div
-                        class="animate-pop delay-700 card-float-slow absolute bottom-10 right-0 lg:right-2 bg-white rounded-2xl shadow-lg border border-gray-100 px-4 py-3 min-w-[190px]">
+                        class="animate-pop delay-700 card-float-slow absolute bottom-1 right-0 sm:bottom-10 lg:right-2 bg-white rounded-lg sm:rounded-2xl shadow-lg border border-gray-100 px-3 py-2.5 sm:px-4 sm:py-3 min-w-[170px] sm:min-w-[190px]">
                         <div class="flex items-center gap-3 mb-2.5">
-                            <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 bg-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
                                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -234,28 +358,45 @@
     </section>
 
     <!-- Mitra Section -->
-    <section class=" py-20 bg-white overflow-hidden" aria-label="Perusahaan mitra MAGANGIN">
+    <section class="py-24 bg-white overflow-hidden" aria-label="Perusahaan mitra MAGANGIN">
+        <!-- title section -->
+        <div class="relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-16">
+                <h2 class="text-3xl font-semibold text-gray-900 sm:text-4xl">Perusahaan Mitra</h2>
+            </div>
+        </div>
         <div class="relative flex overflow-x-hidden group">
+            @php
+                $mitraLogos = [
+                    ['src' => 'images/mitras-home/petrokimia.svg', 'alt' => 'Petrokimia Gresik'],
+                    ['src' => 'images/mitras-home/utero-indonesia.png', 'alt' => 'Utero Indonesia'],
+                    ['src' => 'images/mitras-home/elux.png', 'alt' => 'Elux'],
+                    ['src' => 'images/mitras-home/pama.png', 'alt' => 'PAMA'],
+                    ['src' => 'images/mitras-home/peruri.png', 'alt' => 'Peruri'],
+                ];
+            @endphp
+
             <div
-                class="animate-[marquee_30s_linear_infinite] flex whitespace-nowrap items-center group-hover:[animation-play-state:paused]">
+                class="animate-[marquee_28s_linear_infinite] flex whitespace-nowrap items-center group-hover:[animation-play-state:paused]">
                 {{-- Set 1 --}}
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">cmlabs</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Amerta Indah Otsuka</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Peruri</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Petrokimia Gresik</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Elux Space</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Utero Technology</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Indolakto</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Grab</span>
+                @foreach ($mitraLogos as $logo)
+                    <div
+                        class="mx-8 inline-flex h-40 w-40 items-center justify-center px-5 sm:mx-12">
+                        <img src="{{ asset($logo['src']) }}" alt="{{ $logo['alt'] }}"
+                            class="max-w-full object-contain grayscale transition duration-200 group-hover:grayscale-0 "
+                            loading="lazy">
+                    </div>
+                @endforeach
+
                 {{-- Set 2 (duplikat untuk seamless loop) --}}
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">cmlabs</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Amerta Indah Otsuka</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Peruri</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Petrokimia Gresik</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Elux Space</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Utero Technology</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Indolakto</span>
-                <span class="inline-flex items-center text-xl font-normal text-gray-700 mx-16">Grab</span>
+                @foreach ($mitraLogos as $logo)
+                    <div
+                        class="mx-8 inline-flex h-40 w-40 items-center justify-center  px-5 sm:mx-12">
+                        <img src="{{ asset($logo['src']) }}" alt="" aria-hidden="true"
+                            class="max-h-12 max-w-full object-contain grayscale transition duration-200 group-hover:grayscale-0 sm:max-h-14"
+                            loading="lazy">
+                    </div>
+                @endforeach
             </div>
 
             <style>
@@ -273,104 +414,206 @@
     </section>
 
     <!-- How it Works Section -->
-    <section id="how-it-works" class="w-full max-w-[1400px] mx-auto  px-6 md:px-12 lg:px-20 py-12 md:py-16 xl:py-20">
-        <div class="grid grid-cols-1 lg:grid-cols-5 min-h-[560px]">
+    <section id="how-it-works" class="relative overflow-hidden bg-slate-50 py-20 md:py-24">
+        <div
+            class="absolute inset-0 pointer-events-none opacity-[0.45] [background-image:linear-gradient(#dbeafe_1px,transparent_1px),linear-gradient(90deg,#dbeafe_1px,transparent_1px)] [background-size:32px_32px]">
+        </div>
+        <div class="absolute inset-0 pointer-events-none bg-gradient-to-b from-slate-50 via-slate-50/95 to-white"></div>
 
-            <!-- LEFT — Image column -->
-            <div
-                class="anim-left lg:col-span-2 relative overflow-hidden min-h-[320px] lg:min-h-[560px] rounded-2xl border border-gray-200">
-                <img src="{{ asset('images/hero-background.png') }}" alt="Mahasiswa bekerja dengan laptop"
-                    class="absolute inset-0 w-full h-full object-cover object-center" loading="lazy" />
+        <div class="relative w-full max-w-7xl mx-auto px-6">
+            <div class="grid gap-10 lg:grid-cols-[0.95fr_1.45fr] lg:items-start">
+                <div class="animate-fade-up lg:sticky lg:top-24">
+                    <span
+                        class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-blue-700 ring-1 ring-blue-100">
+                        <i class="ti ti-route text-base"></i>
+                        Panduan Alur Magang
+                    </span>
+                    <h3 class="mt-5 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl">
+                        Mulai magang dalam alur yang jelas dan terukur.
+                    </h3>
+                    <p class="mt-4 max-w-xl text-base leading-7 text-slate-600">
+                        Magangin menyusun proses pendaftaran, verifikasi, dan monitoring magang dalam satu alur digital
+                        yang mudah diikuti mahasiswa.
+                    </p>
 
-            </div>
-
-            <!-- RIGHT — Steps column -->
-            <div class="anim-right lg:col-span-3 bg-white flex flex-col justify-center px-8 md:px-12 py-12">
-
-                <h3 class="text-3xl md:text-4xl font-semibold text-gray-900 tracking-tight leading-tight mb-2">
-                    Mulai dalam 4 Langkah
-                </h3>
-                <p class="text-gray-500 text-base 2xl:text-lg  mb-10 leading-relaxed ">
-                    Dari login hingga konfirmasi magang, semuanya mudah dan cepat di <span
-                        class="font-bold text-blue-700">Magangin</span>.
-                </p>
-
-                <!-- Steps -->
-                <div class="flex flex-col gap-y-7">
-
-                    <!-- Step 1 -->
-                    <div class="flex items-start gap-6">
-                        <div class="flex flex-col items-center w-10 flex-shrink-0">
-                            <div
-                                class="icon-box w-11 h-11 rounded-xl bg-blue-100   flex items-center justify-center shrink-0 relative z-10">
-                                <i class="ti ti-login text-blue-600 text-lg"></i>
+                    <div class="mt-8 rounded-2xl bg-blue-700 p-6 text-white">
+                        <div class="flex items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-medium text-blue-100">Estimasi proses awal</p>
+                                <p class="mt-2 text-2xl font-semibold">4 tahap utama</p>
                             </div>
-                            <div class="step-connector mt-1 mb-1"></div>
-                        </div>
-                        <div class="flex-1">
-                            <p class="text-base md:text-lg font-semibold text-gray-900 mb-1 leading-snug">Login
-                                dengan Akun JTI</p>
-                            <p class="text-sm md:text-base text-gray-500 leading-relaxed">Masuk ke akun mahasiswa
-                                menggunakan kredensial JTI kampusmu dengan aman dan mudah.</p>
-                        </div>
-                    </div>
-
-                    <!-- Step 2 -->
-                    <div class="flex items-start gap-6">
-                        <div class="flex flex-col items-center w-10 flex-shrink-0">
-                            <div
-                                class="icon-box w-11 h-11 rounded-xl bg-blue-100   flex items-center justify-center shrink-0 relative z-10">
-                                <i class="ti ti-upload text-blue-600 text-lg"></i>
-                            </div>
-                            <div class="step-connector mt-1 mb-1"></div>
-                        </div>
-                        <div class="flex-1">
-                            <p class="text-base md:text-lg font-semibold text-gray-900 mb-1 leading-snug">Lengkapi
-                                Profil & Dokumen</p>
-                            <p class="text-sm md:text-base text-gray-500 leading-relaxed">Isi data akademik, upload
-                                CV, KHS, dan portofolio terbaikmu agar menonjol di mata rekruiter.</p>
-                        </div>
-                    </div>
-
-                    <!-- Step 3 -->
-                    <div class="flex items-start gap-6">
-                        <div class="flex flex-col items-center w-10 flex-shrink-0">
-                            <div
-                                class="icon-box w-11 h-11 rounded-xl bg-blue-100   flex items-center justify-center shrink-0 relative z-10">
-                                <i class="ti ti-search text-blue-600 text-lg"></i>
-                            </div>
-                            <div class="step-connector mt-1 mb-1"></div>
-                        </div>
-                        <div class="flex-1">
-                            <p class="text-base md:text-lg font-semibold text-gray-900 mb-1 leading-snug">Cari &
-                                Lamar Posisi Magang</p>
-                            <p class="text-sm md:text-base text-gray-500 leading-relaxed">Temukan posisi magang
-                                sesuai jurusan dan kirim lamaranmu dengan mudah hanya dalam beberapa klik.</p>
-                        </div>
-                    </div>
-
-                    <!-- Step 4 — success -->
-                    <div class="flex items-start gap-6">
-                        <div class="flex flex-col items-center w-10 flex-shrink-0">
-                            <div
-                                class="icon-box w-11 h-11 rounded-lg bg-green-600 flex items-center justify-center shrink-0 relative z-10">
-                                <i class="ti ti-check text-white text-lg"></i>
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
+                                <i class="ti ti-progress-check text-2xl"></i>
                             </div>
                         </div>
-                        <div class="flex-1">
-                            <p class="text-base md:text-lg font-semibold text-gray-900 mb-1 leading-snug">Terima
-                                Konfirmasi & Mulai Magang!</p>
-                            <p class="text-sm md:text-base text-gray-500 leading-relaxed">Tunggu konfirmasi
-                                penerimaan dan bersiaplah memulai magang impianmu bersama perusahaan terpilih!</p>
+                        <div class="mt-6 grid grid-cols-4 gap-2">
+                            <span class="h-2 rounded-full bg-white"></span>
+                            <span class="h-2 rounded-full bg-white/80"></span>
+                            <span class="h-2 rounded-full bg-white/60"></span>
+                            <span class="h-2 rounded-full bg-white/35"></span>
                         </div>
                     </div>
-
                 </div>
 
+                <div class="grid gap-4">
+                    @php
+                        $howSteps = [
+                            [
+                                'number' => '01',
+                                'icon' => 'ti-login',
+                                'title' => 'Login dengan Akun JTI',
+                                'body' => 'Masuk ke akun mahasiswa menggunakan kredensial JTI kampus dengan aman.',
+                            ],
+                            [
+                                'number' => '02',
+                                'icon' => 'ti-upload',
+                                'title' => 'Lengkapi Profil & Dokumen',
+                                'body' => 'Isi data akademik, unggah CV, KHS, dan portofolio pendukung.',
+                            ],
+                            [
+                                'number' => '03',
+                                'icon' => 'ti-search',
+                                'title' => 'Cari & Lamar Posisi Magang',
+                                'body' => 'Telusuri lowongan mitra dan ajukan lamaran sesuai minat serta kompetensi.',
+                            ],
+                            [
+                                'number' => '04',
+                                'icon' => 'ti-check',
+                                'title' => 'Terima Konfirmasi & Mulai Magang',
+                                'body' => 'Pantau status penerimaan, pembimbing, mentor, dan periode penempatan.',
+                            ],
+                        ];
+                    @endphp
+
+                    @foreach($howSteps as $index => $step)
+                        <div
+                            class="animate-fade-up delay-{{ ($index + 2) * 100 }} group grid gap-4 rounded-2xl bg-white/85 p-5 ring-1 ring-slate-200/70 transition hover:bg-white sm:grid-cols-[72px_1fr] sm:p-6">
+                            <div class="flex items-center gap-3 sm:block">
+                                <div
+                                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700 transition group-hover:bg-blue-700 group-hover:text-white">
+                                    <i class="ti {{ $step['icon'] }} text-xl"></i>
+                                </div>
+                                <span class="text-sm font-semibold text-slate-400 sm:mt-4 sm:block">{{ $step['number'] }}</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-slate-950">{{ $step['title'] }}</h4>
+                                <p class="mt-2 text-sm leading-6 text-slate-600">{{ $step['body'] }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </div>
+    </section>
 
+    {{-- Readiness Section --}}
+    <section id="readiness-check" class="relative overflow-hidden bg-white py-20 md:py-24">
+        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent"></div>
 
+        <div class="relative max-w-7xl mx-auto px-6">
+            <div class="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+                <div>
+                    <span
+                        class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-100">
+                        <i class="ti ti-clipboard-check text-base"></i>
+                        Kesiapan Pendaftaran
+                    </span>
+                    <h3 class="mt-5 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl">
+                        Pastikan profilmu siap sebelum memilih lowongan.
+                    </h3>
+                    <p class="mt-4 max-w-xl text-base leading-7 text-slate-600">
+                        Lamaran hanya dapat diproses ketika data akademik, dokumen wajib, portofolio, dan tanda tangan
+                        sudah lengkap. Gunakan checklist ini sebelum mengajukan pendaftaran.
+                    </p>
+
+                    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                        @auth
+                            @if(auth()->user()->role === 'student')
+                                <a href="{{ route('profile.edit') }}"
+                                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white no-underline transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100">
+                                    <i class="ti ti-user-edit text-lg"></i>
+                                    Lengkapi Profil
+                                </a>
+                            @else
+                                <a href="#lowongan"
+                                    onclick="document.getElementById('lowongan').scrollIntoView({behavior:'smooth'}); return false;"
+                                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white no-underline transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100">
+                                    <i class="ti ti-search text-lg"></i>
+                                    Lihat Lowongan
+                                </a>
+                            @endif
+                        @else
+                            <a href="{{ route('login') }}"
+                                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white no-underline transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100">
+                                <i class="ti ti-login text-lg"></i>
+                                Masuk untuk Cek Profil
+                            </a>
+                        @endauth
+
+                       
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+                    @php
+                        $readinessItems = [
+                            [
+                                'icon' => 'ti-id',
+                                'title' => 'Data Akademik',
+                                'body' => 'Nama, NIM, program studi, kelas, angkatan, email, dan nomor HP sudah sesuai.',
+                                'tone' => 'bg-blue-50 text-blue-700 ring-blue-100',
+                            ],
+                            [
+                                'icon' => 'ti-file-cv',
+                                'title' => 'CV & KHS',
+                                'body' => 'Dokumen PDF wajib sudah terunggah agar koordinator dapat melakukan validasi.',
+                                'tone' => 'bg-amber-50 text-amber-700 ring-amber-100',
+                            ],
+                            [
+                                'icon' => 'ti-link',
+                                'title' => 'Portofolio & Skills',
+                                'body' => 'Cantumkan skill utama dan tautan portofolio untuk memperkuat kecocokan posisi.',
+                                'tone' => 'bg-violet-50 text-violet-700 ring-violet-100',
+                            ],
+                            [
+                                'icon' => 'ti-signature',
+                                'title' => 'Tanda Tangan',
+                                'body' => 'Tanda tangan digital diperlukan untuk pengiriman logbook setelah magang berjalan.',
+                                'tone' => 'bg-emerald-50 text-emerald-700 ring-emerald-100',
+                            ],
+                        ];
+                    @endphp
+
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        @foreach($readinessItems as $item)
+                            <div class="rounded-xl border border-white bg-white p-5 shadow-sm shadow-slate-200/50">
+                                <div
+                                    class="mb-5 flex h-11 w-11 items-center justify-center rounded-lg ring-1 {{ $item['tone'] }}">
+                                    <i class="ti {{ $item['icon'] }} text-xl"></i>
+                                </div>
+                                <h4 class="text-base font-semibold text-slate-950">{{ $item['title'] }}</h4>
+                                <p class="mt-2 text-sm leading-6 text-slate-600">{{ $item['body'] }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 px-5 py-4">
+                        <div class="flex items-start gap-3">
+                            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700">
+                                <i class="ti ti-info-circle text-lg"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-emerald-900">Prioritas sebelum apply</p>
+                                <p class="mt-1 text-sm leading-6 text-emerald-800">
+                                    Lengkapi CV, KHS, skills, dan portofolio terlebih dahulu agar tombol pendaftaran dapat
+                                    digunakan tanpa hambatan.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 
     {{-- ── LOWONGAN ── --}}
@@ -464,10 +707,6 @@
                                class="text-sm text-gray-500 hover:text-slate-700 px-3 py-2 rounded-md transition no-underline">
                                 Reset Filter
                             </a>
-                            <!-- <button type="submit"
-                                class="text-sm bg-blue-700 text-white px-4 py-2 rounded-md hover:bg-blue-800 transition">
-                                Terapkan
-                            </button> -->
                         </div>
                     </div>
                 </form>
@@ -581,13 +820,13 @@
 
                         {{-- Deskripsi singkat --}}
                         @if($vacancy->description ?? null)
-                            <div class="text-gray-500 text-xs 2xl:text-sm text-justify">
+                            <div class="text-gray-500 text-xs lg:text-sm text-justify">
                                 {!! Str::limit($vacancy->description, 200) !!}
                             </div>
                         @endif
 
                         {{-- Info buka & kuota --}}
-                        <p class="text-xs text-gray-400 mt-5 mb-5">
+                        <p class="text-xs lg:text-sm text-gray-400 mt-5 mb-5">
                             <span class="text-gray-600 font-medium">Buka s/d:</span> {{ $vacancy->end_date->format('d M Y') }}
                             &nbsp;&nbsp;&nbsp;
                             <span class="text-gray-600 font-medium">Kuota:</span> {{ $vacancy->quota }}
@@ -668,165 +907,80 @@
     {{-- ── CARA DAFTAR MAGANG (How It Works) — Redesign ── --}}
 
 
-    {{-- ══════════════════════════════════════════════════
-    KENAPA PILIH KAMI — Value Proposition / Why Us
-    ══════════════════════════════════════════════════ --}}
-    <section id="why-us" class="py-20 bg-background relative overflow-hidden">
-
-        {{-- ── Decorative dot patterns (corners) ── --}}
-        <div class="absolute top-0 right-0 w-80 h-80 opacity-50 pointer-events-none select-none">
-            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <pattern id="why-dots-tr" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-                        <circle cx="2" cy="2" r="1.5" fill="#BFDBFE" />
-                    </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#why-dots-tr)" />
-            </svg>
-        </div>
-        <div class="absolute bottom-0 left-0 w-64 h-64 opacity-50 pointer-events-none select-none">
-            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <pattern id="why-dots-bl" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-                        <circle cx="2" cy="2" r="1.5" fill="#BFDBFE" />
-                    </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#why-dots-bl)" />
-            </svg>
-        </div>
-
-        <div class="max-w-7xl mx-auto px-6 relative z-10">
-
-            {{-- ── Section Header ── --}}
-            <div class="text-center space-y-4 mb-14">
-
-                <div class="mb-10 text-center">
-                    <h3 class="text-3xl md:text-4xl font-semibold text-gray-900 tracking-tight leading-tight mb-5">
-                        Mengapa Memilih <span class="text-blue-700">Magangin</span>
-                    </h3>
-                    <p class="text-gray-500 text-base 2xl:text-lg  mb-10 leading-relaxed max-w-3xl mx-auto ">
-                        <span class="font-semibold text-blue-700">Magangin</span> memudahkan kamu dalam mencari dan
-                        mendapatkan kesempatan magang yang sesuai dengan kebutuhan dan kualifikasi Kamu. Berikut beberapa
-                        keunggulan yang ditawarkan oleh platform kami:
-                    </p>
-                </div>
-
-                {{-- ✂ Description removed as requested --}}
-
+    <section id="why-us" class="relative overflow-hidden bg-white py-20 md:py-24">
+        <div class="relative max-w-7xl mx-auto px-6">
+            <div class="mx-auto mb-12 max-w-3xl text-center">
+                <span
+                    class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-blue-700 ring-1 ring-blue-100">
+                    <i class="ti ti-stars text-base"></i>
+                    Keunggulan Platform
+                </span>
+                <h3 class="mt-5 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl">
+                    Mengapa memilih Magangin?
+                </h3>
+                <p class="mt-4 text-base leading-7 text-slate-600">
+                    Platform ini dirancang untuk kebutuhan akademik: validasi kampus, penempatan mitra, dokumen digital,
+                    dan monitoring progres magang dalam satu sistem.
+                </p>
             </div>
 
-            {{-- ── Feature Cards Grid (3 × 2) ── --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-
-                {{-- ─ 1. Terverifikasi Kampus ─ --}}
-                <div
-                    class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm
-                                                                                                                                                            hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
-                                                                                                                                                            group cursor-default">
-                    <div
-                        class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-4
-                                                                                                                                                                group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
-                        <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955
-                                                                                                                                                                     11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29
-                                                                                                                                                                     9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
-                    </div>
-                    <h3
-                        class="font-semibold text-slate-800 text-base mb-2
-                                                                                                                                                               group-hover:text-blue-700 transition-colors duration-200">
-                        Terverifikasi Kampus
-                    </h3>
-                    <p class="text-sm text-gray-500 leading-relaxed">
-                        Semua lowongan terverifikasi langsung oleh pihak kampus untuk menjamin
-                        kualitas dan keamanan setiap mahasiswa.
-                    </p>
+            <div class="mb-8 grid gap-4 sm:grid-cols-3">
+                <div class="rounded-2xl bg-slate-50 p-6">
+                    <p class="text-3xl font-semibold text-slate-950">4</p>
+                    <p class="mt-2 text-sm font-medium text-slate-500">role akses terkelola</p>
                 </div>
-
-                {{-- ─ 2. Sesuai Kurikulum ─ --}}
-                <div
-                    class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm
-                                                                                                                                                            hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
-                                                                                                                                                            group cursor-default">
-                    <div
-                        class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-4
-                                                                                                                                                                group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
-                        <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13
-                                                                                                                                                                     C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477
-                                                                                                                                                                     14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247
-                                                                                                                                                                     18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                    </div>
-                    <h3
-                        class="font-semibold text-slate-800 text-base mb-2
-                                                                                                                                                               group-hover:text-blue-700 transition-colors duration-200">
-                        Sesuai Kurikulum
-                    </h3>
-                    <p class="text-sm text-gray-500 leading-relaxed">
-                        Posisi disesuaikan dengan program studi dan SKS magang untuk mendukung
-                        pencapaian akademikmu secara optimal.
-                    </p>
+                <div class="rounded-2xl bg-slate-50 p-6">
+                    <p class="text-3xl font-semibold text-slate-950">1</p>
+                    <p class="mt-2 text-sm font-medium text-slate-500">alur magang terpadu</p>
                 </div>
-
-
-
-                {{-- ─ 4. Surat Pengantar Otomatis (+ badge "Populer") ─ --}}
-                <div
-                    class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm
-                                                                                                                                                            hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
-                                                                                                                                                            group cursor-default relative">
-                    <div
-                        class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-4
-                                                                                                                                                                group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
-                        <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0
-                                                                                                                                                                     01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                    </div>
-                    <h3
-                        class="font-semibold text-slate-800 text-base mb-2
-                                                                                                                                                               group-hover:text-blue-700 transition-colors duration-200">
-                        Laporan Magang Digital
-                    </h3>
-                    <p class="text-sm text-gray-500 leading-relaxed">
-                        Generate dokumen laporan magang resmi secara otomatis yang langsung dapat
-                        diunduh dan diverifikasi digital oleh kampus.
-                    </p>
+                <div class="rounded-2xl bg-blue-700 p-6 text-white">
+                    <p class="text-3xl font-semibold">24/7</p>
+                    <p class="mt-2 text-sm font-medium text-blue-100">akses data magang</p>
                 </div>
-
-                {{-- ─ 5. Mentorship Support ─ --}}
-                <div
-                    class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm
-                                                                                                                                                            hover:shadow-md hover:-translate-y-0.5 transition-all duration-200
-                                                                                                                                                            group cursor-default">
-                    <div
-                        class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-4
-                                                                                                                                                                group-hover:bg-blue-200 group-hover:scale-110 transition-all duration-200">
-                        <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283
-                                                                                                                                                                     -.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283
-                                                                                                                                                                     .356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016
-                                                                                                                                                                     0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
-                    </div>
-                    <h3
-                        class="font-semibold text-slate-800 text-base mb-2
-                                                                                                                                                               group-hover:text-blue-700 transition-colors duration-200">
-                        Mentorship Support
-                    </h3>
-                    <p class="text-sm text-gray-500 leading-relaxed">
-                        Dapatkan pendampingan langsung dari supervisor dan mentor perusahaan
-                        mitra selama seluruh periode magang berlangsung.
-                    </p>
-                </div>
-
             </div>
 
+            @php
+                $whyItems = [
+                    [
+                        'icon' => 'ti-shield-check',
+                        'label' => 'Aman',
+                        'title' => 'Terverifikasi Kampus',
+                        'body' => 'Lowongan dan proses magang dikelola dalam ekosistem kampus untuk menjaga kualitas informasi.',
+                    ],
+                    [
+                        'icon' => 'ti-book-2',
+                        'label' => 'Akademik',
+                        'title' => 'Sesuai Kurikulum',
+                        'body' => 'Data mahasiswa, dokumen, dan penempatan mendukung kebutuhan administrasi akademik jurusan.',
+                    ],
+                    [
+                        'icon' => 'ti-file-analytics',
+                        'label' => 'Digital',
+                        'title' => 'Laporan Magang Digital',
+                        'body' => 'Logbook dan dokumen pendukung dapat dikelola secara digital untuk memudahkan monitoring.',
+                    ],
+                    [
+                        'icon' => 'ti-users-group',
+                        'label' => 'Support',
+                        'title' => 'Mentorship Support',
+                        'body' => 'Mahasiswa dapat memantau pembimbing dan mentor yang terhubung dengan penempatan magang.',
+                    ],
+                ];
+            @endphp
+
+            <div class="grid gap-px overflow-hidden rounded-2xl sm:grid-cols-2 lg:grid-cols-4">
+                @foreach($whyItems as $index => $item)
+                    <div class="animate-fade-up delay-{{ ($index + 1) * 100 }} bg-white p-6 transition hover:bg-slate-50">
+                        <div class="mb-8 flex items-center justify-between gap-4">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                                <i class="ti {{ $item['icon'] }} text-xl"></i>
+                            </div>
+                        </div>
+                        <h4 class="text-lg font-semibold text-slate-950">{{ $item['title'] }}</h4>
+                        <p class="mt-3 text-sm leading-6 text-slate-600">{{ $item['body'] }}</p>
+                    </div>
+                @endforeach
+            </div>
         </div>
     </section>
 

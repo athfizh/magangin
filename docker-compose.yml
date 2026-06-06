@@ -1,0 +1,84 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: magangin_app
+    restart: unless-stopped
+    working_dir: /var/www
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    depends_on:
+      - mysql
+    networks:
+      - magangin_network
+
+  mysql:
+    image: mysql:8.0
+    container_name: magangin_mysql
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_DATABASE: db_magangin
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_USER: magangin
+      MYSQL_PASSWORD: magangin
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - magangin_network
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: magangin_queue
+    restart: unless-stopped
+    working_dir: /var/www
+    command: php artisan queue:work database --sleep=3 --tries=3 --timeout=300
+    volumes:
+      - .:/var/www
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    depends_on:
+      - app
+      - mysql
+    networks:
+      - magangin_network
+
+  node:
+    image: node:22-alpine
+    container_name: magangin_node
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "5173:5173"
+    networks:
+      - magangin_network
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: magangin_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    depends_on:
+      - mysql
+    networks:
+      - magangin_network
+
+volumes:
+  mysql_data:
+
+networks:
+  magangin_network:
+    driver: bridge

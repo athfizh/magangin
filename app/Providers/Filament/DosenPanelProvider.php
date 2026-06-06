@@ -35,6 +35,7 @@ class DosenPanelProvider extends PanelProvider
                 'primary' => Color::Blue,
             ])
             ->brandName('Dosen Dashboard')
+            ->favicon(asset('images/logo-magangin.png'))
             ->discoverResources(in: app_path('Filament/Dosen/Resources'), for: 'App\\Filament\\Dosen\\Resources')
             ->discoverPages(in: app_path('Filament/Dosen/Pages'), for: 'App\\Filament\\Dosen\\Pages')
             ->pages([

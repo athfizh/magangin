@@ -34,6 +34,7 @@ class AdminPanelProvider extends PanelProvider
 
             //  Branding 
             ->brandName('MAGANGIN')
+            ->favicon(asset('images/logo-magangin.png'))
 
             //  Colors 
             ->colors([

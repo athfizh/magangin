@@ -28,9 +28,10 @@ class MentorPanelProvider extends PanelProvider
             ->path('mentor')
             ->login(Login::class)
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Blue,
             ])
             ->brandName('Mentor Dashboard')
+            ->favicon(asset('images/logo-magangin.png'))
             ->discoverResources(in: app_path('Filament/Mentor/Resources'), for: 'App\Filament\Mentor\Resources')
             ->discoverPages(in: app_path('Filament/Mentor/Pages'), for: 'App\Filament\Mentor\Pages')
             ->pages([

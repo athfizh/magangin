@@ -1,269 +1,413 @@
 @extends('layouts.main')
-@section('title', 'MAGANGIN - Profile')
+
+@section('title', 'Profil Mahasiswa — MAGANGIN')
 
 @section('content')
     @php
         /** @var \App\Models\User $user */
         $user = auth()->user();
         $profile = $user->studentProfile;
-        $initial = strtoupper(substr($user->username, 0, 2));
+        $initial = strtoupper(substr($user->username ?? 'MG', 0, 2));
         $active = $user->is_active;
+        $profilePhoto = ($profile && $profile->photo_path) ? Storage::url($profile->photo_path) : null;
 
-        function getJurusanName($name): string
-        {
-            switch ($name) {
-                case "TI":
-                    return "Teknik Informatika";
-                case "SI":
-                    return "Sistem Informasi";
-                case "MI":
-                    return "Manajemen Informatika";
-                default:
-                    return "-";
-            }
+        $programName = function (?string $name): string {
+            return match ($name) {
+                'TI' => 'Teknik Informatika',
+                'SIB', 'SI' => 'Sistem Informasi Bisnis',
+                'MI' => 'Manajemen Informatika',
+                'PPLS' => 'Pengembangan Perangkat Lunak Situs',
+                default => '-',
+            };
+        };
+
+        $skillsList = $profile->skills ?? [];
+        if (is_string($skillsList)) {
+            $skillsList = json_decode($skillsList, true) ?? [];
         }
+
+        $tabItems = [
+            'ringkasan' => [
+                'label' => 'Ringkasan',
+                'description' => 'Profil akademik',
+                'href' => route('profile.show', ['tab' => 'ringkasan']),
+            ],
+            'status' => [
+                'label' => 'Status Lamaran',
+                'description' => 'Riwayat pendaftaran',
+                'href' => route('profile.show', ['tab' => 'status']),
+            ],
+            'logbooks' => [
+                'label' => 'Logbooks',
+                'description' => 'Aktivitas magang',
+                'href' => route('profile.show', ['tab' => 'logbooks']),
+            ],
+        ];
+
+        $applicationStatusMap = [
+            'pending' => [
+                'label' => 'Menunggu Validasi',
+                'badge' => 'bg-amber-50 text-amber-700 border-amber-200',
+                'dot' => 'bg-amber-500',
+                'accent' => 'border-l-amber-400',
+                'panel' => 'bg-amber-50 text-amber-700 ring-amber-100',
+                'step' => '1/3',
+            ],
+            'accepted' => [
+                'label' => 'Diterima',
+                'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'dot' => 'bg-emerald-500',
+                'accent' => 'border-l-emerald-500',
+                'panel' => 'bg-emerald-50 text-emerald-700 ring-emerald-100',
+                'step' => '3/3',
+            ],
+            'rejected' => [
+                'label' => 'Ditolak',
+                'badge' => 'bg-red-50 text-red-700 border-red-200',
+                'dot' => 'bg-red-500',
+                'accent' => 'border-l-red-500',
+                'panel' => 'bg-red-50 text-red-700 ring-red-100',
+                'step' => '-',
+            ],
+        ];
+
+        $logbookStatusMap = [
+            'draft' => ['label' => 'Draft', 'badge' => 'bg-slate-100 text-slate-700 border-slate-200', 'dot' => 'bg-slate-400'],
+            'submitted' => ['label' => 'Dikirim', 'badge' => 'bg-amber-50 text-amber-700 border-amber-200', 'dot' => 'bg-amber-500'],
+            'revised' => ['label' => 'Revisi Dikirim', 'badge' => 'bg-amber-50 text-amber-700 border-amber-200', 'dot' => 'bg-amber-500'],
+            'approved_by_dosen' => ['label' => 'Disetujui', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'dot' => 'bg-emerald-500'],
+            'approved_by_mentor' => ['label' => 'Disetujui', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'dot' => 'bg-emerald-500'],
+            'rejected' => ['label' => 'Ditolak', 'badge' => 'bg-red-50 text-red-700 border-red-200', 'dot' => 'bg-red-500'],
+        ];
+
+        $profileRows = [
+            ['label' => 'Nama Lengkap', 'value' => $profile->full_name ?? '-'],
+            ['label' => 'NIM', 'value' => $profile->nim ?? '-'],
+            ['label' => 'Email Utama', 'value' => $profile->email ?? '-'],
+            ['label' => 'Nomor WhatsApp', 'value' => $profile->no_hp ?? '-'],
+            ['label' => 'Program Studi', 'value' => $programName($profile->program_studi ?? null)],
+            ['label' => 'Kelas & Angkatan', 'value' => ($profile->kelas ?? '-') . ' | Angkatan ' . ($profile->angkatan ?? '-') . ' | Semester ' . ($profile->semester ?? '-')],
+        ];
+
+        $internshipRows = $activeApplication ? [
+            ['label' => 'Dosen Pembimbing', 'value' => $activeApplication->lecturer->full_name ?? '-'],
+            ['label' => 'Mentor Lapangan', 'value' => $activeApplication->mentor->full_name ?? '-'],
+            ['label' => 'Mitra', 'value' => $activeApplication->vacancy->mitra->name ?? '-'],
+            ['label' => 'Lokasi', 'value' => $activeApplication->vacancy->mitra->address ?? '-'],
+            ['label' => 'Posisi', 'value' => $activeApplication->position ?? '-'],
+            ['label' => 'Periode Magang', 'value' => $activeApplication->internshipPeriod->name ?? '-'],
+        ] : [];
+
+        $documentItems = [
+            ['label' => 'CV ATS', 'path' => $profile->cv_path ?? null, 'empty' => 'Belum diunggah'],
+            ['label' => 'KHS', 'path' => $profile->khs_path ?? null, 'empty' => 'Belum diunggah'],
+            ['label' => 'Tanda Tangan', 'path' => $profile->signature_path ?? null, 'empty' => 'Belum dibuat'],
+        ];
+
+        $portfolioLinks = [
+            ['label' => 'Portofolio', 'value' => $profile->portofolio_url ?? null],
+            ['label' => 'LinkedIn', 'value' => $profile->linkedin_url ?? null],
+            ['label' => 'GitHub', 'value' => $profile->github_url ?? null],
+            ['label' => 'Dribbble', 'value' => $profile->dribbble_url ?? null],
+            ['label' => 'Kaggle', 'value' => $profile->kaggle_url ?? null],
+        ];
     @endphp
 
-    {{-- PROFILE HERO --}}
-    <section class="py-16 px-6">
-        <div class="max-w-[1200px] mx-auto">
-
-            <div class="w-fit mx-auto flex flex-col sm:flex-row items-center sm:items-start gap-6">
-                {{-- Avatar --}}
-                <div class="relative shrink-0">
-                    <div
-                        class="w-24 h-24 rounded-full bg-blue-100  flex items-center justify-center text-3xl font-black text-blue-600 tracking-tighter overflow-hidden">
-                        @if($profile && $profile->photo_path)
-                            <img src="{{ Storage::url($profile->photo_path) }}" alt="Avatar" class="w-full h-full object-cover">
-                        @else
-                            {{ $initial }}
-                        @endif
-                    </div>
-                    @if($active)
-                        <div class="absolute bottom-1 right-1 w-5 h-5 bg-green-600 border-2 border-white rounded-full">
-                        </div>
-                    @endif
+    <div class="min-h-screen bg-slate-50 pb-12 text-slate-900 font-['Plus_Jakarta_Sans',sans-serif]">
+        <div class="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+            {{-- Hero --}}
+            <section class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div
+                    class="absolute inset-0 opacity-[0.38] [background-image:linear-gradient(#dbeafe_1px,transparent_1px),linear-gradient(90deg,#dbeafe_1px,transparent_1px)] [background-size:28px_28px]">
                 </div>
+                <div class="absolute right-0 top-0 h-52 w-52 rounded-full bg-blue-100 blur-3xl"></div>
 
-                <div class="flex-1 text-center sm:text-left">
-                    {{-- Nama & meta --}}
-                    <h1 class="text-2xl font-semibold text-gray-700 mb-2.5">{{ $profile->full_name ?? $user->username }}</h1>
+                <div class="relative z-10 grid gap-6 px-5 py-6 sm:px-7 lg:grid-cols-[1fr_auto] lg:px-8 lg:py-8">
+                    <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+                        <div class="relative shrink-0">
+                            <div
+                                class="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl bg-blue-700 text-2xl font-semibold text-white shadow-sm ring-4 ring-blue-50">
+                                @if($profilePhoto)
+                                    <img src="{{ $profilePhoto }}" alt="Foto profil" class="h-full w-full object-cover">
+                                @else
+                                    {{ $initial }}
+                                @endif
+                            </div>
+                            <span
+                                class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-4 border-white {{ $active ? 'bg-emerald-500' : 'bg-slate-300' }}"
+                                aria-label="{{ $active ? 'Akun aktif' : 'Akun tidak aktif' }}"></span>
+                        </div>
 
-                    <div
-                        class="flex flex-wrap items-center justify-center sm:justify-start gap-5 text-sm 2xl:text-base text-gray-700 font-medium mb-5">
-                        <span>Semester {{ $profile->semester ?? '-' }}</span>
-                        <span class="w-1 h-1 rounded-full bg-gray-300"></span>
-                        <span>{{ getJurusanName($profile->program_studi ?? '-') }}</span>
-                        <span class="w-1 h-1 rounded-full bg-gray-300"></span>
-                        <span>Angkatan {{ $profile->angkatan ?? '-' }}</span>
+                        <div class="min-w-0">
+                            <div class="mb-3 flex flex-wrap items-center gap-2">
+                                <span
+                                    class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700 ring-1 ring-blue-100">
+                                    Mahasiswa
+                                </span>
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600">
+                                    <span class="h-1.5 w-1.5 rounded-full {{ $active ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
+                                    {{ $active ? 'Akun Aktif' : 'Akun Nonaktif' }}
+                                </span>
+                            </div>
+                            <h1 class="truncate text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+                                {{ $profile->full_name ?? $user->username }}
+                            </h1>
+                            <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-slate-600">
+                                <span>{{ $profile->nim ?? $user->username }}</span>
+                                <span class="hidden h-1 w-1 rounded-full bg-slate-300 sm:block"></span>
+                                <span>{{ $programName($profile->program_studi ?? null) }}</span>
+                                <span class="hidden h-1 w-1 rounded-full bg-slate-300 sm:block"></span>
+                                <span>Semester {{ $profile->semester ?? '-' }}</span>
+                                <span class="hidden h-1 w-1 rounded-full bg-slate-300 sm:block"></span>
+                                <span>Angkatan {{ $profile->angkatan ?? '-' }}</span>
+                            </div>
+                        </div>
                     </div>
 
-                    {{-- Actions --}}
-                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                        <button
-                            class="inline-flex cursor-pointer text-xs items-center gap-2.5 px-3.5 py-2.5  bg-gray-100 text-gray-700 font-semibold rounded-full hover:bg-blue-700 hover:text-white hover:-translate-y-0.5 duration-300 transition-all"
-                            onclick="window.location.href='{{ route('profile.edit') }}'">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    <div class="flex flex-col gap-3 sm:flex-row lg:flex-col lg:justify-center">
+                        <a href="{{ route('profile.edit') }}"
+                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 20h9" />
+                                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" />
                             </svg>
                             Ubah Profil
-                        </button>
-                        <!-- BUtton Logout -->
-
-
+                        </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit"
-                                class="inline-flex cursor-pointer text-xs items-center gap-2.5 px-3.5 py-2.5  bg-red-100 text-red-700 font-semibold rounded-full hover:bg-red-700 hover:text-white hover:-translate-y-0.5 duration-300 transition-all">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                                    <polyline points="16 17 21 12 16 7" />
-                                    <line x1="21" y1="12" x2="9" y2="12" />
+                                    <path d="m16 17 5-5-5-5" />
+                                    <path d="M21 12H9" />
                                 </svg>
-                                Keluar dari Akun
+                                Keluar
                             </button>
                         </form>
-
                     </div>
+                </div>
+            </section>
+
+            {{-- Tabs --}}
+            <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+                <div class="grid min-w-[620px] grid-cols-3 gap-2">
+                    @foreach($tabItems as $key => $item)
+                        <a href="{{ $item['href'] }}"
+                            class="rounded-xl px-4 py-3 transition {{ $tab === $key ? 'bg-blue-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">
+                            <span class="block text-sm font-semibold">{{ $item['label'] }}</span>
+                            <span class="mt-0.5 block text-xs {{ $tab === $key ? 'text-blue-100' : 'text-slate-400' }}">{{ $item['description'] }}</span>
+                        </a>
+                    @endforeach
                 </div>
             </div>
 
-        </div>
-    </section>
-
-    {{-- TABS --}}
-    <div class="border-b border-gray-200 bg-white">
-        <div class="max-w-[1200px] mx-auto px-6 flex items-center overflow-x-auto no-scrollbar gap-8">
-            <a href="{{ route('profile.show', ['tab' => 'ringkasan']) }}"
-                class="py-4 text-sm font-medium whitespace-nowrap {{ $tab === 'ringkasan' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-900 hover:text-blue-700' }}">Ringkasan</a>
-            <a href="{{ route('profile.show', ['tab' => 'status']) }}" 
-                class="py-4 text-sm font-medium whitespace-nowrap {{ $tab === 'status' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-900 hover:text-blue-700' }}">Status Lamaran</a>
-            <a href="{{ route('profile.show', ['tab' => 'logbooks']) }}" 
-                class="py-4 text-sm font-medium whitespace-nowrap {{ $tab === 'logbooks' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-900 hover:text-blue-700' }}">Log Books</a>
-        </div>
-    </div>
-
-    {{-- CONTENT --}}
-    <div class="bg-background">
-        <div class="max-w-[1200px] mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-5 gap-1 md:gap-5 ">
-
-            {{-- Kolom kiri --}}
-            <div class="md:col-span-3 flex flex-col gap-6">
-                @if($tab === 'ringkasan')
-                    {{-- Informasi Profil --}}
-                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-
-                        <!-- Header -->
-                        <div class="flex items-center gap-3 mb-4 bg-gray-50 py-6 border-b border-gray-200 px-6">
-                            <div class="flex items-center justify-center w-10 h-10 rounded-md bg-blue-100">
-
-                                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                                    <path fill="rgb(29, 67, 216)"
-                                        d="M470.5 463.6C451.4 416.9 405.5 384 352 384L288 384C234.5 384 188.6 416.9 169.5 463.6C133.9 426.3 112 375.7 112 320C112 205.1 205.1 112 320 112C434.9 112 528 205.1 528 320C528 375.7 506.1 426.2 470.5 463.6zM430.4 496.3C398.4 516.4 360.6 528 320 528C279.4 528 241.6 516.4 209.5 496.3C216.8 459.6 249.2 432 288 432L352 432C390.8 432 423.2 459.6 430.5 496.3zM320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM320 304C297.9 304 280 286.1 280 264C280 241.9 297.9 224 320 224C342.1 224 360 241.9 360 264C360 286.1 342.1 304 320 304zM232 264C232 312.6 271.4 352 320 352C368.6 352 408 312.6 408 264C408 215.4 368.6 176 320 176C271.4 176 232 215.4 232 264z" />
-                                </svg>
-                            </div>
-
-                            <h2 class="text-base font-semibold text-slate-900">
-                                Informasi Pribadi & Akademik
-                            </h2>
-                        </div>
-
-
-                        <!-- Content -->
-                        <div class="px-6 pb-6"> <div
-                            class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                            <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">Nama Lengkap</span>
-                            <span class="flex-1 text-sm font-medium text-gray-900">{{ $profile->full_name ?? '-' }}</span>
-                        </div>
-                        <div
-                            class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                            <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">NIM</span>
-                            <span class="flex-1 text-sm font-medium text-gray-900">{{ $profile->nim ?? '-' }}</span>
-                        </div>
-                        <div
-                            class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                            <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">Email Utama</span>
-                            <span class="flex-1 text-sm font-medium text-gray-900">{{ $profile->email ?? '-' }}</span>
-                        </div>
-                        <div
-                            class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                            <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">No. WhatsApp</span>
-                            <span class="flex-1 text-sm font-medium text-gray-900">{{ $profile->no_hp ?? '-' }}</span>
-                        </div>
-                        <div
-                            class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                            <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">Program Studi</span>
-                            <span
-                                class="flex-1 text-sm font-medium text-gray-900">{{ getJurusanName($profile->program_studi ?? '-') }}</span>
-                        </div>
-                        <div
-                            class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                            <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">Kelas & Angkatan</span>
-                            <span class="flex-1 text-sm font-medium text-gray-900">{{ $profile->kelas ?? '-' }} &mdash;
-                                Angkatan {{ $profile->angkatan ?? '-' }} (Semester {{ $profile->semester ?? '-' }})</span>
-                        </div></div>
-                    </div>
-
-                    {{-- Dokumen Pendukung --}}
-                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                        <!-- Header -->
-                        <div class="flex items-center gap-3 mb-4 bg-gray-50 py-6 border-b border-gray-200 px-6">
-                            <div class="flex items-center justify-center w-10 h-10 rounded-md bg-blue-100">
-                                <!-- Icon (Heroicon) -->
-                                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                                    <path fill="rgb(29, 67, 216)"
-                                        d="M336 496L160 496C151.2 496 144 488.8 144 480L144 160C144 151.2 151.2 144 160 144L480 144C488.8 144 496 151.2 496 160L496 336L408 336C368.2 336 336 368.2 336 408L336 496zM476.1 384L384 476.1L384 408C384 394.7 394.7 384 408 384L476.1 384zM96 480C96 515.3 124.7 544 160 544L357.5 544C374.5 544 390.8 537.3 402.8 525.3L525.3 402.7C537.3 390.7 544 374.4 544 357.4L544 160C544 124.7 515.3 96 480 96L160 96C124.7 96 96 124.7 96 160L96 480z" />
-                                </svg>
-                            </div>
-
-                            <h2 class="text-base font-medium text-slate-900">
-                                Dokumen Pendukung & Keahlian
-                            </h2>
-                        </div>
-
-
-                        <div class="px-6 pb-6"><div
-                            class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                            <span class="w-full sm:w-1/3 text-sm font-normal text-slate-9000">CV ATS</span>
-                            <span class="flex-1 text-sm font-semibold text-gray-900">
-                                @if($profile && $profile->cv_path)
-                                    <a href="{{ Storage::url($profile->cv_path) }}" target="_blank"
-                                        class="text-blue-600 hover:underline inline-flex items-center gap-1.5"><svg width="14"
-                                            height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
-                                            </path>
-                                        </svg> Lihat Berkas</a>
-                                @else
-                                    <span class="italic text-slate-500 font-normal">Belum diunggah</span>
-                                @endif
-                            </span>
-                        </div>
-                        <div
-                            class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                            <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">KHS (Kartu Hasil Studi)</span>
-                            <span class="flex-1 text-sm font-semibold text-gray-900">
-                                @if($profile && $profile->khs_path)
-                                    <a href="{{ Storage::url($profile->khs_path) }}" target="_blank"
-                                        class="text-blue-600 hover:underline inline-flex items-center gap-1.5"><svg width="14"
-                                            height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
-                                            </path>
-                                        </svg> Lihat Berkas</a>
-                                @else
-                                    <span class="italic text-slate-500 font-normal">Belum diunggah</span>
-                                @endif
-                            </span>
-                        </div>
-                        <div
-                            class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                            <span class="w-full sm:w-1/3 text-sm font-normal text-slate-900">Keahlian Mahasiswa</span>
-                            <span class="flex-1 flex flex-wrap gap-2 text-sm font-medium text-gray-900">
-                                @php
-                                $skillsList = $profile->skills ?? [];
-                                if (is_string($skillsList)) {
-                                    $skillsList = json_decode($skillsList, true) ?? [];
-                                }
-                            @endphp
-                            @if(is_array($skillsList) && count($skillsList) > 0)
-                                @foreach($skillsList as $skill)
-                                    <span
-                                        class="px-3 py-1.5 bg-blue-50 text-blue-700 text-xs rounded-lg border border-blue-300">{{ $skill }}</span>
-                                @endforeach
-                            @else
-                                <span class="text-sm text-gray-400 italic">Belum ada skill yang ditambahkan.</span>
-                            @endif
-                            </span>
-                        </div>
-                    </div>
+            @if(session('success'))
+                <div class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+                    {{ session('success') }}
                 </div>
+            @endif
 
+            @if(session('error'))
+                <div class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            {{-- Content --}}
+            <div class="mt-6">
+                @if($tab === 'ringkasan')
+                    <div class="grid gap-6 lg:grid-cols-[1fr_360px]">
+                        <main class="space-y-6">
+                            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                <div class="mb-5 flex items-start gap-3">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M18 20a6 6 0 0 0-12 0" />
+                                            <circle cx="12" cy="10" r="4" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-base font-semibold text-slate-950">Informasi Pribadi & Akademik</h2>
+                                        <p class="mt-1 text-sm leading-6 text-slate-500">Identitas utama mahasiswa dan status
+                                            akademik yang digunakan dalam proses magang.</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    @foreach($profileRows as $row)
+                                        <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                                            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ $row['label'] }}</p>
+                                            <p class="mt-2 break-words text-sm font-semibold leading-6 text-slate-900">{{ $row['value'] }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </section>
+
+                            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                <div class="mb-5 flex items-start gap-3">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                                            <path d="M14 2v6h6" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-base font-semibold text-slate-950">Dokumen Pendukung</h2>
+                                        <p class="mt-1 text-sm leading-6 text-slate-500">Berkas yang dipakai untuk validasi
+                                            profil dan kebutuhan pendaftaran magang.</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid gap-4 md:grid-cols-3">
+                                    @foreach($documentItems as $item)
+                                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                            <div class="mb-4 flex items-center justify-between gap-3">
+                                                <p class="text-sm font-semibold text-slate-950">{{ $item['label'] }}</p>
+                                                <span
+                                                    class="h-2.5 w-2.5 rounded-full {{ $item['path'] ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
+                                            </div>
+                                            @if($item['path'])
+                                                <a href="{{ Storage::url($item['path']) }}" target="_blank" rel="noopener noreferrer"
+                                                    class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-blue-700 ring-1 ring-slate-200 transition hover:bg-blue-50">
+                                                    Lihat Berkas
+                                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                        aria-hidden="true">
+                                                        <path d="M15 3h6v6" />
+                                                        <path d="M10 14 21 3" />
+                                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                                    </svg>
+                                                </a>
+                                            @else
+                                                <p class="text-sm text-slate-500">{{ $item['empty'] }}</p>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </section>
+
+                            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                <div class="mb-5 flex items-start gap-3">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M12 2v20" />
+                                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-base font-semibold text-slate-950">Keahlian & Tautan Profesional</h2>
+                                        <p class="mt-1 text-sm leading-6 text-slate-500">Kemampuan dan profil eksternal yang
+                                            dapat mendukung seleksi magang.</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid gap-5 lg:grid-cols-2">
+                                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                        <p class="mb-3 text-sm font-semibold text-slate-950">Keahlian Mahasiswa</p>
+                                        <div class="flex flex-wrap gap-2">
+                                            @if(is_array($skillsList) && count($skillsList) > 0)
+                                                @foreach($skillsList as $skill)
+                                                    <span
+                                                        class="rounded-lg border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">{{ $skill }}</span>
+                                                @endforeach
+                                            @else
+                                                <span class="text-sm text-slate-500">Belum ada skill yang ditambahkan.</span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                        <p class="mb-3 text-sm font-semibold text-slate-950">Tautan Profesional</p>
+                                        <div class="grid gap-2">
+                                            @foreach($portfolioLinks as $link)
+                                                <div class="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200">
+                                                    <span class="text-sm font-medium text-slate-600">{{ $link['label'] }}</span>
+                                                    @if($link['value'])
+                                                        <a href="{{ $link['value'] }}" target="_blank" rel="noopener noreferrer"
+                                                            class="text-sm font-semibold text-blue-700 hover:underline">Buka</a>
+                                                    @else
+                                                        <span class="text-sm text-slate-400">Kosong</span>
+                                                    @endif
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        </main>
+
+                        <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+                            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                <div class="mb-5 flex items-start gap-3">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                                            <path d="m3.3 7 8.7 5 8.7-5" />
+                                            <path d="M12 22V12" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-base font-semibold text-slate-950">Informasi Magang</h2>
+                                        <p class="mt-1 text-sm leading-6 text-slate-500">Penempatan aktif mahasiswa.</p>
+                                    </div>
+                                </div>
+
+                                @if($activeApplication)
+                                    <div class="grid gap-3">
+                                        @foreach($internshipRows as $row)
+                                            <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ $row['label'] }}</p>
+                                                <p class="mt-2 break-words text-sm font-semibold leading-6 text-slate-900">{{ $row['value'] }}</p>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center">
+                                        <p class="text-sm font-semibold text-slate-800">Belum ada magang aktif</p>
+                                        <p class="mt-1 text-xs leading-5 text-slate-500">Penempatan aktif akan tampil setelah
+                                            lamaran diterima.</p>
+                                    </div>
+                                @endif
+                            </section>
+                        </aside>
+                    </div>
                 @elseif($tab === 'status')
-                    {{-- STATUS LAMARAN --}}
-                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 px-6 py-6 bg-gray-50 border-b border-gray-200">
-                            <div class="flex items-center gap-3 ">
-                                <div class="flex items-center justify-center w-10 h-10 rounded-md bg-blue-100">
-                                    <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <div class="flex flex-col gap-5 border-b border-slate-100 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="flex items-start gap-3">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                        stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
                                     </svg>
                                 </div>
-                                <h2 class="text-base font-medium text-slate-900">Riwayat Lamaran</h2>
+                                <div>
+                                    <h2 class="text-base font-semibold text-slate-950">Riwayat Lamaran</h2>
+                                    <p class="mt-1 text-sm leading-6 text-slate-500">Pantau setiap lamaran magang berdasarkan
+                                        periode dan status validasi.</p>
+                                </div>
                             </div>
 
-                            {{-- Filters --}}
-                            <form method="GET" action="{{ route('profile.show') }}" class="flex flex-wrap items-center gap-3">
+                            <form method="GET" action="{{ route('profile.show') }}" class="grid gap-3 sm:grid-cols-2 lg:min-w-[420px]">
                                 <input type="hidden" name="tab" value="status">
-                                <select name="period_id" onchange="this.form.submit()" class="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none">
+                                <select name="period_id" onchange="this.form.submit()"
+                                    class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-700 focus:ring-4 focus:ring-blue-100">
                                     <option value="">Semua Periode</option>
                                     @foreach($periods as $p)
                                         <option value="{{ $p->id }}" {{ request('period_id') == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
                                     @endforeach
                                 </select>
-                                <select name="filter_status" onchange="this.form.submit()" class="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none">
+                                <select name="filter_status" onchange="this.form.submit()"
+                                    class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-700 focus:ring-4 focus:ring-blue-100">
                                     <option value="">Semua Status</option>
                                     <option value="pending" {{ request('filter_status') === 'pending' ? 'selected' : '' }}>Menunggu Validasi</option>
                                     <option value="accepted" {{ request('filter_status') === 'accepted' ? 'selected' : '' }}>Diterima</option>
@@ -272,102 +416,120 @@
                             </form>
                         </div>
 
-                        <div class="flex flex-col gap-4 px-6 pb-6">
-                            @forelse($applications as $app)
-                                <div class="border border-gray-200 rounded-xl p-5 transition-colors bg-gray-50">
-                                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                                        <div>
-                                            <h3 class="text-lg font-medium text-blue-700">{{ $app->vacancy->mitra->name}}</h3>
-                                            <p class="text-base font-medium text-slate-700 mt-2">{{ $app->position ?? 'Posisi Umum' }}</p>
-                                            <div class="flex flex-wrap items-center gap-5 mt-5 text-xs text-gray-500">
-                                                <span class="flex items-center gap-2">
-                                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                                    </svg>
-                                                    Lamar: {{ $app->applied_at->format('d M Y') }}
-                                                </span>
-                                                <span class="flex items-center gap-2">
-                                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                    </svg>
-                                                    Periode: {{ $app->internshipPeriod->name ?? '-' }}
-                                                </span>
-                                                @if($app->status === 'accepted')
-                                                    <span class="flex items-center gap-2">
-                                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                                        </svg>
-                                                        Dosen Pembimbing: {{ $app->lecturer->full_name ?? '-' }}
+                        <div class="p-5 sm:p-6">
+                            <div class="grid gap-4">
+                                @forelse($applications as $app)
+                                    @php
+                                        $statusInfo = $applicationStatusMap[$app->status] ?? $applicationStatusMap['pending'];
+                                    @endphp
+                                    <article
+                                        class="rounded-2xl border border-l-4 border-slate-200 {{ $statusInfo['accent'] }} bg-slate-50 p-5 transition hover:border-blue-200 hover:bg-white hover:shadow-sm">
+                                        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                                            <div class="min-w-0">
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <span
+                                                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold {{ $statusInfo['badge'] }}">
+                                                        <span class="h-1.5 w-1.5 rounded-full {{ $statusInfo['dot'] }}"></span>
+                                                        {{ $statusInfo['label'] }}
                                                     </span>
-                                                @endif
+                                                    <span class="text-xs font-medium text-slate-500">
+                                                        Lamar {{ $app->applied_at ? $app->applied_at->format('d M Y') : '-' }}
+                                                    </span>
+                                                </div>
+                                                <div
+                                                    class="mt-4 flex flex-wrap items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ring-1 {{ $statusInfo['panel'] }}">
+                                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-xs">
+                                                        {{ $statusInfo['step'] }}
+                                                    </span>
+                                                    <div>
+                                                        <p>{{ $statusInfo['label'] }}</p>
+                                                        <p class="mt-0.5 text-xs font-medium opacity-80">
+                                                            @if($app->status === 'pending')
+                                                                Lamaran sedang menunggu proses validasi.
+                                                            @elseif($app->status === 'accepted')
+                                                                Lamaran sudah diterima dan data pembimbing dapat dilihat.
+                                                            @else
+                                                                Lamaran tidak diterima pada proses validasi.
+                                                            @endif
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <h3 class="mt-4 text-lg font-semibold text-slate-950">
+                                                    {{ $app->vacancy->mitra->name ?? '-' }}
+                                                </h3>
+                                                <p class="mt-1 text-sm font-medium text-blue-700">{{ $app->position ?? 'Posisi Umum' }}</p>
+                                                <div class="mt-4 grid gap-3 text-sm text-slate-600 sm:grid-cols-2 xl:grid-cols-4">
+                                                    <div class="rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200">
+                                                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Periode</p>
+                                                        <p class="mt-1 font-semibold text-slate-800">{{ $app->internshipPeriod->name ?? '-' }}</p>
+                                                    </div>
+                                                    <div class="rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200">
+                                                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Dosen Pembimbing</p>
+                                                        <p class="mt-1 font-semibold text-slate-800">{{ $app->lecturer->full_name ?? '-' }}</p>
+                                                    </div>
+                                                    <div class="rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200">
+                                                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Mentor</p>
+                                                        <p class="mt-1 font-semibold text-slate-800">{{ $app->mentor->full_name ?? '-' }}</p>
+                                                    </div>
+                                                    <div class="rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200">
+                                                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Status</p>
+                                                        <p class="mt-1 font-semibold text-slate-800">{{ $statusInfo['label'] }}</p>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="shrink-0">
-                                            @if($app->status === 'pending')
-                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                    Menunggu Validasi
-                                                </span>
-                                            @elseif($app->status === 'accepted')
-                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                                    Diterima
-                                                </span>
-                                            @else
-                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                                                    Ditolak
-                                                </span>
-                                            @endif
+                                    </article>
+                                @empty
+                                    <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-5 py-14 text-center">
+                                        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white text-slate-400 ring-1 ring-slate-200">
+                                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="1.5" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
+                                            </svg>
                                         </div>
+                                        <h3 class="text-sm font-semibold text-slate-900">Belum ada data lamaran</h3>
+                                        <p class="mt-1 text-sm text-slate-500">Anda belum melamar lowongan magang atau tidak
+                                            ada data yang sesuai dengan filter.</p>
                                     </div>
-                                </div>
-                            @empty
-                                <div class="text-center py-12 px-4 border border-dashed border-gray-200 rounded-xl bg-gray-50">
-                                    <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                    <h3 class="text-sm font-medium text-gray-900 mb-1">Belum ada data lamaran</h3>
-                                    <p class="text-xs text-gray-500">Anda belum melamar lowongan magang atau tidak ada data yang sesuai dengan filter.</p>
-                                </div>
-                            @endforelse
+                                @endforelse
+                            </div>
                         </div>
-                    </div>
+                    </section>
                 @elseif($tab === 'logbooks')
-
-                    {{-- LOG BOOKS --}}
-                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                        {{-- Header --}}
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-5 bg-gray-50 border-b border-gray-200">
-                            <div class="flex items-center gap-3">
-                                <div class="flex items-center justify-center w-10 h-10 rounded-md bg-blue-100">
-                                    <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <div class="flex flex-col gap-5 border-b border-slate-100 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="flex items-start gap-3">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                        stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                                     </svg>
                                 </div>
                                 <div>
-                                    <h2 class="text-base font-medium text-slate-900">Log Books Magang</h2>
-                                    <p class="text-xs text-gray-500 mt-0.5">Catat aktivitas harian selama magang berlangsung</p>
+                                    <h2 class="text-base font-semibold text-slate-950">Logbooks Magang</h2>
+                                    <p class="mt-1 text-sm leading-6 text-slate-500">Catat aktivitas harian, pantau approval,
+                                        dan buka detail laporan mingguan.</p>
                                 </div>
                             </div>
                             <a href="{{ route('profile.logbooks.create') }}"
-                                class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                    aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                                 </svg>
                                 Buat Logbook
                             </a>
                         </div>
 
-                        {{-- Filter --}}
                         <form method="GET" action="{{ route('profile.show') }}"
-                            class="flex flex-wrap items-end gap-3 px-6 py-4 border-b border-gray-100 bg-white">
-                            {{-- Pertahankan state tab --}}
+                            class="grid gap-4 border-b border-slate-100 bg-slate-50 p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:p-6">
                             <input type="hidden" name="tab" value="logbooks">
-                            <div class="flex-1 min-w-[160px]">
-                                <label class="block text-xs font-medium text-gray-500 mb-1">Periode</label>
+                            <div>
+                                <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">Periode</label>
                                 <select name="period_id"
-                                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-700 focus:ring-4 focus:ring-blue-100">
                                     <option value="">Semua Periode</option>
                                     @foreach($periods as $period)
                                         <option value="{{ $period->id }}" {{ request('period_id') == $period->id ? 'selected' : '' }}>
@@ -376,210 +538,126 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="flex-1 min-w-[160px]">
-                                <label class="block text-xs font-medium text-gray-500 mb-1">Status</label>
+                            <div>
+                                <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">Status</label>
                                 <select name="filter_status"
-                                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-700 focus:ring-4 focus:ring-blue-100">
                                     <option value="">Semua Status</option>
-                                    <option value="draft"             {{ request('filter_status') === 'draft' ? 'selected' : '' }}>Draft</option>
-                                    <option value="submitted"         {{ request('filter_status') === 'submitted' ? 'selected' : '' }}>Dikirim</option>
-                                    <option value="revised"           {{ request('filter_status') === 'revised' ? 'selected' : '' }}>Revisi</option>
+                                    <option value="draft" {{ request('filter_status') === 'draft' ? 'selected' : '' }}>Draft</option>
+                                    <option value="submitted" {{ request('filter_status') === 'submitted' ? 'selected' : '' }}>Dikirim</option>
+                                    <option value="revised" {{ request('filter_status') === 'revised' ? 'selected' : '' }}>Revisi</option>
                                     <option value="approved_by_dosen" {{ request('filter_status') === 'approved_by_dosen' ? 'selected' : '' }}>Disetujui</option>
-                                    <option value="rejected"          {{ request('filter_status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
+                                    <option value="rejected" {{ request('filter_status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
                                 </select>
                             </div>
-                            <div class="flex gap-2">
+                            <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-1">
                                 <button type="submit"
-                                    class="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-700 transition-colors">
+                                    class="inline-flex flex-1 items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 lg:flex-none">
                                     Filter
                                 </button>
                                 <a href="{{ route('profile.show', ['tab' => 'logbooks']) }}"
-                                    class="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                                    class="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 lg:flex-none">
                                     Reset
                                 </a>
                             </div>
                         </form>
 
-                        {{-- Logbook Card List --}}
-                        @if($logbooks->isEmpty())
-                            <div class="flex flex-col items-center justify-center py-16 px-6 text-center">
-                                <div class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mb-4">
-                                    <svg class="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                    </svg>
-                                </div>
-                                <p class="text-sm font-medium text-gray-700">Belum ada logbook</p>
-                                <p class="text-xs text-gray-400 mt-1">Mulai catat aktivitas magang Anda dengan membuat logbook baru.</p>
-                            </div>
-                        @else
-                            @php
-                                $statusMap = [
-                                    'draft' => ['label' => 'Draft', 'dot' => 'bg-gray-400', 'badge' => 'bg-gray-100 text-gray-600 border-gray-200'],
-                                    'submitted' => ['label' => 'Dikirim', 'dot' => 'bg-amber-500', 'badge' => 'bg-amber-50 text-amber-700 border-amber-200'],
-                                    'revised' => ['label' => 'Revisi Dikirim', 'dot' => 'bg-amber-500', 'badge' => 'bg-amber-50 text-amber-700 border-amber-200'],
-                                    'approved_by_dosen' => ['label' => 'Disetujui', 'dot' => 'bg-emerald-500', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-                                    'approved_by_mentor' => ['label' => 'Disetujui', 'dot' => 'bg-emerald-500', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-                                    'rejected' => ['label' => 'Ditolak', 'dot' => 'bg-red-500', 'badge' => 'bg-red-50 text-red-700 border-red-200'],
-                                ];
-                            @endphp
-                            <div class="flex flex-col divide-y px-6 divide-gray-200">
-                                @foreach($logbooks as $logbook)
-                                    @php
-                                        $s = $statusMap[$logbook->status] ?? $statusMap['draft'];
-                                        $preview = $logbook->activities->take(2);
-                                        $remaining = $logbook->activities->count() - 2;
-                                    @endphp
-                                    <a href="{{ route('profile.logbooks.show', $logbook->id) }}"
-                                        class="block  py-5 hover:bg-gray-50/50 transition-colors group">
-
-                                        {{-- Metadata baris atas --}}
-                                        <div class="flex items-center justify-between gap-3 mb-3">
-                                            <div class="flex items-center gap-5 flex-wrap">
-                                                {{-- Rentang tanggal --}}
-                                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600">
-                                                    {{ $logbook->start_date->isoFormat('D MMM YYYY') }}
-                                                    <span class="text-gray-400">–</span>
-                                                    {{ $logbook->end_date->isoFormat('D MMM YYYY') }}
-                                                </span>
-                                                {{-- Jumlah aktivitas --}}
-                                                <span class="text-xs text-gray-500">
-                                                    {{ $logbook->activities->count() }} aktivitas
-                                                </span>
-                                            </div>
-                                            <div class="flex items-center gap-2">
-                                                {{-- Status badge --}}
-                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border shrink-0 {{ $s['badge'] }}">
-                
-                                                    {{ $s['label'] }}
-                                                </span>
-                                                <svg class="w-4 h-4 text-gray-300 group-hover:text-gray-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                                                </svg>
-                                            </div>
-                                        </div>
-
-                                        {{-- Preview 2 aktivitas --}}
-                                        @if($preview->isNotEmpty())
-                                            <div class="flex flex-col gap-1.5">
-                                                @foreach($preview as $activity)
-                                                    <div class="flex items-center gap-3 font-medium text-xs">
-                                                        <span class="shrink-0 text-gray-500 w-24">
-                                                            {{ \Carbon\Carbon::parse($activity->date)->isoFormat('ddd, D MMM') }}
-                                                        </span>
-                                                        <span class="text-gray-700 line-clamp-1 flex-1">{{ $activity->activity ?: '-' }}</span>
-                                                    </div>
-                                                @endforeach
-                                                @if($remaining > 0)
-                                                    <p class="text-xs text-gray-500 mt-0.5">+{{ $remaining }} aktivitas lainnya…</p>
-                                                @endif
-                                            </div>
-                                        @else
-                                            <p class="text-xs text-gray-500 italic">Belum ada entri aktivitas.</p>
-                                        @endif
-
-                                        <div class="flex gap-3 mt-4">
-                                            <!-- icon centang berhasil -->
-                                            <div class="flex items-center gap-2 ">
-                                                <svg class="w-5 h-5 {{ $logbook->dosen_approved_at ? 'text-green-500' : 'text-gray-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                                </svg>
-                                                <span class="text-xs font-medium text-gray-600 line-clamp-1 flex-1">Dosen Pembimbing</span>
-                                            </div>
-
-                                            <div class="flex items-center gap-2">
-                                                <svg class="w-5 h-5 {{ $logbook->mentor_approved_at ? 'text-green-500' : 'text-gray-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                                </svg>
-                                                <span class="text-xs font-medium text-gray-600 line-clamp-1 flex-1">Mentor</span>
-                                            </div>
-                                        </div>
-
-                                    </a>
-                                @endforeach
-                            </div>
-                        @endif
-                    </div>
-
-                @endif
-            </div>
-
-            <div class="flex md:col-span-2 flex-col gap-5">
-                @if($tab == 'ringkasan')
-                <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-
-                        <!-- Header -->
-                        <div class="flex items-center gap-3 mb-4 bg-gray-50 py-6 border-b border-gray-200 px-6">
-                            <div class="flex items-center justify-center w-10 h-10 rounded-md bg-blue-100">
-
-                                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                                    <path fill="rgb(29, 67, 216)"
-                                        d="M470.5 463.6C451.4 416.9 405.5 384 352 384L288 384C234.5 384 188.6 416.9 169.5 463.6C133.9 426.3 112 375.7 112 320C112 205.1 205.1 112 320 112C434.9 112 528 205.1 528 320C528 375.7 506.1 426.2 470.5 463.6zM430.4 496.3C398.4 516.4 360.6 528 320 528C279.4 528 241.6 516.4 209.5 496.3C216.8 459.6 249.2 432 288 432L352 432C390.8 432 423.2 459.6 430.5 496.3zM320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM320 304C297.9 304 280 286.1 280 264C280 241.9 297.9 224 320 224C342.1 224 360 241.9 360 264C360 286.1 342.1 304 320 304zM232 264C232 312.6 271.4 352 320 352C368.6 352 408 312.6 408 264C408 215.4 368.6 176 320 176C271.4 176 232 215.4 232 264z" />
-                                </svg>
-                            </div>
-                            <h2 class="text-base font-semibold text-slate-900">
-                                Informasi Magang
-                            </h2>
-                        </div>
-
-
-                        <!-- Content -->
-                        <div class="px-6 pb-6">
-                            @if($activeApplication)
-                                <div
-                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Dosen Pembimbing</span>
-                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->lecturer->full_name ?? '-' }}</span>
-                                </div>
-                                <div
-                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Mentor Lapangan</span>
-                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->mentor->full_name ?? '-' }}</span>
-                                </div>
-                                 <div
-                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Mitra</span>
-                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->vacancy->mitra->name ?? '-' }}</span>
-                                </div>
-                                 <div
-                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Lokasi</span>
-                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->vacancy->mitra->address ?? '-' }}</span>
-                                </div>
-                                 <div
-                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Posisi</span>
-                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->position ?? '-' }}</span>
-                                </div>
-                                 <div
-                                class="flex flex-col sm:flex-row py-4 border-b border-gray-100 last:border-0 last:pb-0 gap-1 sm:gap-4">
-                                    <span class="w-full sm:w-1/2 text-sm font-normal text-slate-900">Periode Magang</span>
-                                    <span class="flex-1 text-sm font-medium text-gray-900">{{ $activeApplication->internshipPeriod->name ?? '-' }}</span>
+                        <div class="p-5 sm:p-6">
+                            @if($logbooks->isEmpty())
+                                <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-5 py-14 text-center">
+                                    <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white text-slate-400 ring-1 ring-slate-200">
+                                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="1.5" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-sm font-semibold text-slate-900">Belum ada logbook</h3>
+                                    <p class="mt-1 text-sm text-slate-500">Mulai catat aktivitas magang dengan membuat
+                                        logbook baru.</p>
                                 </div>
                             @else
-                                <div class="py-6 text-center text-sm text-gray-500">
-                                    Kamu belum memiliki magang yang sedang aktif.
+                                <div class="grid gap-4">
+                                    @foreach($logbooks as $logbook)
+                                        @php
+                                            $s = $logbookStatusMap[$logbook->status] ?? $logbookStatusMap['draft'];
+                                            $preview = $logbook->activities->take(2);
+                                            $remaining = $logbook->activities->count() - 2;
+                                        @endphp
+                                        <a href="{{ route('profile.logbooks.show', $logbook->id) }}"
+                                            class="group block rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-blue-200 hover:bg-white hover:shadow-sm">
+                                            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <span
+                                                            class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold {{ $s['badge'] }}">
+                                                            <span class="h-1.5 w-1.5 rounded-full {{ $s['dot'] }}"></span>
+                                                            {{ $s['label'] }}
+                                                        </span>
+                                                        <span class="text-xs font-semibold text-slate-500">
+                                                            {{ $logbook->activities->count() }} aktivitas
+                                                        </span>
+                                                    </div>
+                                                    <h3 class="mt-4 text-base font-semibold text-slate-950">
+                                                        {{ $logbook->start_date->isoFormat('D MMM YYYY') }}
+                                                        <span class="text-slate-400">s.d.</span>
+                                                        {{ $logbook->end_date->isoFormat('D MMM YYYY') }}
+                                                    </h3>
+
+                                                    @if($preview->isNotEmpty())
+                                                        <div class="mt-4 grid gap-2">
+                                                            @foreach($preview as $activity)
+                                                                <div class="grid gap-1 rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200 sm:grid-cols-[120px_1fr]">
+                                                                    <span class="text-xs font-semibold text-slate-500">
+                                                                        {{ \Carbon\Carbon::parse($activity->date)->isoFormat('ddd, D MMM') }}
+                                                                    </span>
+                                                                    <span class="line-clamp-1 text-sm font-medium text-slate-700">{{ $activity->activity ?: '-' }}</span>
+                                                                </div>
+                                                            @endforeach
+                                                            @if($remaining > 0)
+                                                                <p class="text-xs font-medium text-slate-500">+{{ $remaining }} aktivitas lainnya</p>
+                                                            @endif
+                                                        </div>
+                                                    @else
+                                                        <p class="mt-4 text-sm italic text-slate-500">Belum ada entri aktivitas.</p>
+                                                    @endif
+                                                </div>
+
+                                                <div class="grid gap-2 sm:grid-cols-2 lg:w-56 lg:grid-cols-1">
+                                                    <div class="flex items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">
+                                                        <svg class="h-5 w-5 {{ $logbook->dosen_approved_at ? 'text-emerald-500' : 'text-slate-300' }}"
+                                                            fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                            stroke-width="2" aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                        </svg>
+                                                        <span class="text-xs font-semibold text-slate-600">Dosen Pembimbing</span>
+                                                    </div>
+                                                    <div class="flex items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">
+                                                        <svg class="h-5 w-5 {{ $logbook->mentor_approved_at ? 'text-emerald-500' : 'text-slate-300' }}"
+                                                            fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                            stroke-width="2" aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                        </svg>
+                                                        <span class="text-xs font-semibold text-slate-600">Mentor</span>
+                                                    </div>
+                                                    <div class="flex items-center justify-end gap-2 rounded-xl bg-blue-50 px-3 py-2 text-blue-700 ring-1 ring-blue-100 sm:col-span-2 lg:col-span-1 lg:bg-transparent lg:ring-0">
+                                                        <span class="text-sm font-semibold">Detail</span>
+                                                        <svg class="h-5 w-5 transition group-hover:translate-x-0.5" fill="none"
+                                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                                            aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    @endforeach
                                 </div>
                             @endif
                         </div>
-                </div>
+                    </section>
                 @endif
-                {{-- Logout --}}
-                <!-- <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit"
-                        class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-100 border-red-300     hover:bg-red-200 text-red-700 rounded-xl text-sm font-semibold cursor-pointer transition-colors border">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <polyline points="16 17 21 12 16 7" />
-                            <line x1="21" y1="12" x2="9" y2="12" />
-                        </svg>
-                        Keluar dari Akun
-                    </button>
-                </form> -->
             </div>
         </div>
-        </div>
     </div>
-
 @endsection

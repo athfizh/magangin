@@ -61,16 +61,25 @@
                 @endif
 
                 @if(session('error'))
-                    <div class="mt-4 flex items-start gap-3 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
-                        <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <div
+                        class="mt-4 flex items-start gap-3 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+                        <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         <div>{{ session('error') }}</div>
                     </div>
                 @endif
             </div>
 
+            <!-- Form Delete dan form Update harus berada di level yang sama, tidak boleh ada yang bersarang -->
             @if($editable)
+                <form action="{{ route('profile.logbooks.destroy', $logbook->id) }}" method="POST" id="deleteForm">
+                    @csrf
+                    @method('DELETE')
+                </form>
+
                 <form action="{{ route('profile.logbooks.update', $logbook->id) }}" method="POST" id="logbookForm">
                     @csrf
                     @method('PUT')
@@ -88,10 +97,13 @@
                         <div class="flex items-center gap-4">
                             <span class="text-xs font-medium text-gray-500">Status Approval Dosen</span>
                             <div class="flex items-center gap-2 ">
-                                <svg class="w-5 h-5 {{ $logbook->dosen_approved_at ? 'text-green-500' : 'text-gray-300' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                <svg class="w-5 h-5 {{ $logbook->dosen_approved_at ? 'text-green-500' : 'text-gray-300' }}"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
                                 </svg>
-                                <span class="text-xs font-semibold {{ $logbook->dosen_approved_at ? 'text-green-700' : 'text-gray-500' }} line-clamp-1 flex-1">
+                                <span
+                                    class="text-xs font-semibold {{ $logbook->dosen_approved_at ? 'text-green-700' : 'text-gray-500' }} line-clamp-1 flex-1">
                                     {{ $logbook->dosen_approved_at ? 'Telah Disetujui' : 'Menunggu Approval' }}
                                 </span>
                             </div>
@@ -100,10 +112,13 @@
                         <div class="flex items-center gap-4 border-l pl-5 border-gray-200">
                             <span class="text-xs font-medium text-gray-500">Status Approval Mentor</span>
                             <div class="flex items-center gap-2">
-                                <svg class="w-5 h-5 {{ $logbook->mentor_approved_at ? 'text-green-500' : 'text-gray-300' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                <svg class="w-5 h-5 {{ $logbook->mentor_approved_at ? 'text-green-500' : 'text-gray-300' }}"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
                                 </svg>
-                                <span class="text-xs font-medium {{ $logbook->mentor_approved_at ? 'text-green-700' : 'text-gray-500' }} line-clamp-1 flex-1">
+                                <span
+                                    class="text-xs font-medium {{ $logbook->mentor_approved_at ? 'text-green-700' : 'text-gray-500' }} line-clamp-1 flex-1">
                                     {{ $logbook->mentor_approved_at ? 'Telah Disetujui' : 'Menunggu Approval' }}
                                 </span>
                             </div>
@@ -272,16 +287,18 @@
 
                 {{-- Action Buttons --}}
                 <div class="mt-6 flex items-center justify-end gap-3">
-                    <form action="{{ route('profile.logbooks.destroy', $logbook->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus logbook ini? Data aktivitas di dalamnya juga akan terhapus.');" class="inline-block">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="px-5 py-2.5 rounded-lg text-sm font-medium text-red-600 bg-white border border-red-200 hover:bg-red-50 hover:border-red-300 transition-colors flex items-center gap-2">
+                    {{-- Tombol hapus: terikat ke #deleteForm di atas (di luar form update) via atribut form= --}}
+                    @if($editable)
+                        <button type="submit" form="deleteForm"
+                            onclick="return confirm('Apakah Anda yakin ingin menghapus logbook ini? Data aktivitas di dalamnya juga akan terhapus.')"
+                            class="px-5 py-2.5 rounded-lg text-sm font-medium text-red-600 bg-white border border-red-200 hover:bg-red-50 hover:border-red-300 transition-colors flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
                             Hapus Logbook
                         </button>
-                    </form>
+                    @endif
 
                     <a href="{{ route('profile.show', ['tab' => 'logbooks']) }}"
                         class="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 transition-colors">
@@ -359,32 +376,32 @@
                         const tr = document.createElement('tr');
                         tr.className = 'border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors';
                         tr.innerHTML = `
-                        <td class="px-4 py-3 align-top">
-                            <input type="date" name="activities[${rowCount}][date]" required
-                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
-                        </td>
-                        <td class="px-4 py-3 align-top">
-                            <input type="time" name="activities[${rowCount}][start_time]" required
-                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
-                        </td>
-                        <td class="px-4 py-3 align-top">
-                            <input type="time" name="activities[${rowCount}][end_time]" required
-                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
-                        </td>
-                        <td class="px-4 py-3 align-top">
-                            <input type="text" name="activities[${rowCount}][activity]" placeholder="Contoh: Mengerjakan Fitur X"
-                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
-                        </td>
-                        <td class="px-4 py-3 align-top text-center">
-                            <button type="button"
-                                class="remove-row-btn text-red-500 hover:text-red-700 p-2 rounded-lg hover:bg-red-50 transition-colors">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </button>
-                        </td>
-                        `;
+                                    <td class="px-4 py-3 align-top">
+                                        <input type="date" name="activities[${rowCount}][date]" required
+                                            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                                    </td>
+                                    <td class="px-4 py-3 align-top">
+                                        <input type="time" name="activities[${rowCount}][start_time]" required
+                                            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                                    </td>
+                                    <td class="px-4 py-3 align-top">
+                                        <input type="time" name="activities[${rowCount}][end_time]" required
+                                            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                                    </td>
+                                    <td class="px-4 py-3 align-top">
+                                        <input type="text" name="activities[${rowCount}][activity]" placeholder="Contoh: Mengerjakan Fitur X"
+                                            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                                    </td>
+                                    <td class="px-4 py-3 align-top text-center">
+                                        <button type="button"
+                                            class="remove-row-btn text-red-500 hover:text-red-700 p-2 rounded-lg hover:bg-red-50 transition-colors">
+                                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </td>
+                                    `;
                         tbody.appendChild(tr);
                         rowCount++;
                         updateDeleteButtons();

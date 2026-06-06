@@ -2,12 +2,14 @@
 
 namespace App\Filament\Koordinator\Resources\Vacancies\Tables;
 
+use App\Filament\Imports\VacancyImporter;
 use App\Filament\Koordinator\Resources\Vacancies\VacancyResource;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ImportAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -59,13 +61,27 @@ class VacanciesTable
                     ->dateTime('d M Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-            ])->headerActions([
-                    Action::make('create')
-                        ->label('Tambah Mitra')
-                        ->icon('heroicon-o-plus')
-                        ->color('primary')
-                        ->url(VacancyResource::getUrl('create')),
-                ])
+            ])
+            ->headerActions([
+                Action::make('create')
+                    ->label('Tambah Lowongan')
+                    ->icon('heroicon-o-plus')
+                    ->color('primary')
+                    ->url(VacancyResource::getUrl('create')),
+                ImportAction::make('importVacancies')
+                    ->label('Import CSV')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->importer(VacancyImporter::class)
+                    ->registerModalActions([
+                        Action::make('downloadExample')
+                            ->label('Download example CSV file')
+                            ->link()
+                            ->url(asset('docs/CSV%20Lowongan%20Template.csv'), shouldOpenInNewTab: true)
+                            ->extraAttributes([
+                                'download' => 'CSV Lowongan Template.csv',
+                            ]),
+                    ]),
+            ])
             ->filters([
                 TernaryFilter::make('is_active')
                     ->label('Status Aktif')

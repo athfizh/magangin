@@ -12,10 +12,11 @@
 Informasi. Dibangun dengan **Laravel 13 + Filament v4 + Tailwind CSS v4**.
 
 ### Tujuan Sistem
-- Mahasiswa mengisi profil, mengupload CV & KHS, dan mendaftar magang
-- Admin (staf jurusan) mengelola data mahasiswa dan menyetujui pendaftaran
-- Koordinator (Koordinator Magang) memantau dan memvalidasi proses magang
-- Dosen (Dosen Pembimbing) memantau progres laporan mahasiswa bimbingan
+- Mahasiswa melihat mitra/lowongan, mengisi profil, mengupload CV & KHS, membubuhkan tanda tangan, mendaftar magang, dan mengisi logbook
+- Admin (staf jurusan) mengelola data master seperti mahasiswa, dosen, mentor, mitra, periode, dan lowongan
+- Koordinator (Koordinator Magang) mengelola lowongan, mitra, dosen, mentor, dan memproses pendaftaran magang
+- Dosen (Dosen Pembimbing) memantau mahasiswa bimbingan dan memvalidasi logbook
+- Mentor industri memantau mahasiswa bimbingan dari mitra dan memvalidasi logbook
 
 ---
 
@@ -27,6 +28,8 @@ Informasi. Dibangun dengan **Laravel 13 + Filament v4 + Tailwind CSS v4**.
 | Admin Panel | Filament | `^4.0` |
 | Frontend Styling | Tailwind CSS | `^4.0` (via `@tailwindcss/vite`) |
 | Frontend Build | Vite | `^8.0` |
+| PDF Export | DomPDF | `barryvdh/laravel-dompdf ^3.1` |
+| Signature Pad | Filament Autograph | `saade/filament-autograph ^4.1` |
 | Database | SQLite (dev) / MySQL (prod) | - |
 | PHP | - | `^8.3` |
 
@@ -34,20 +37,23 @@ Informasi. Dibangun dengan **Laravel 13 + Filament v4 + Tailwind CSS v4**.
 
 ## 3. Arsitektur Role & Panel
 
-Project ini memiliki **4 role** dengan akses berbeda:
+Project ini memiliki **5 role** dengan akses berbeda:
 
 | Role DB | Panel Filament | URL Panel | Model Login |
 |---|---|---|---|
 | `admin` | Admin | `/admin` | Filament Login |
 | `supervisor` | Dosen | `/dosen` | Filament Login |
-| `intern_coordinator` | Koordinator | `/koordinator` | Filament Login |
+| `intern_coordinator` | Koordinator + Dosen | `/koordinator`, `/dosen` | Filament Login |
+| `mentor` | Mentor | `/mentor` | Filament Login |
 | `student` | — (web biasa) | `/profile`, `/` | Custom Login |
 
 ### Catatan Penting
 - **Student tidak menggunakan panel Filament** — mereka menggunakan halaman web blade biasa
-- Login student di `/login` menggunakan `LoginController` custom
+- Login custom `/login` terutama untuk student; akun panel login melalui path Filament sesuai role (`/admin`, `/dosen`, `/koordinator`, `/mentor`)
 - `username` di tabel `users` = NIM mahasiswa (auto-generated saat data mahasiswa dibuat)
-- Password di-generate acak saat pertama kali akun dibuat
+- Akun mahasiswa baru dari import CSV memakai `username = NIM` dan password awal = NIM (hashed)
+- Akun mahasiswa baru dari create manual admin memakai password acak 12 karakter dan ditampilkan sekali lewat notifikasi persistent
+- Role `intern_coordinator` dapat masuk ke panel koordinator dan panel dosen jika memiliki profil dosen
 
 ---
 
@@ -58,30 +64,58 @@ app/
 ├── Filament/
 │   ├── Auth/                          # Custom login page Filament (shared)
 │   ├── Resources/                     # Resources ADMIN panel
-│   │   └── StudentProfileResource/    # + Pages/ (Create, Edit, List, View)
+│   │   ├── StudentProfileResource.php
+│   │   ├── DosenResource.php
+│   │   ├── MentorResource.php
+│   │   ├── MitraResource.php
+│   │   ├── InternshipPeriodResource.php
+│   │   └── VacancyResource.php
+│   ├── Imports/
+│   │   └── StudentProfileImporter.php # Import CSV mahasiswa via Filament ImportAction
 │   ├── Dosen/                         # Khusus panel DOSEN
-│   │   ├── Resources/
+│   │   ├── Pages/EditProfile.php
+│   │   ├── Resources/                 # MahasiswaBimbinganResource, Logbooks/LogbookResource
 │   │   └── Widgets/
 │   ├── Koordinator/                   # Khusus panel KOORDINATOR
-│   │   ├── Resources/
+│   │   ├── Resources/                 # Dosens, Mentors, Mitras, Vacancies, InternshipApplications
+│   │   └── Widgets/
+│   ├── Mentor/                        # Khusus panel MENTOR INDUSTRI
+│   │   ├── Pages/EditProfile.php
+│   │   ├── Resources/                 # MahasiswaBimbingan, Logbooks
 │   │   └── Widgets/
 │   └── Widgets/                       # Widgets panel ADMIN
+├── Forms/
+│   └── Components/SignaturePad.php    # Komponen tanda tangan custom
 ├── Http/
 │   ├── Controllers/
 │   │   ├── Auth/LoginController.php   # Login/logout student
-│   │   └── ProfileController.php      # CRUD profil mahasiswa (web)
+│   │   ├── HomeController.php         # Landing + lowongan aktif
+│   │   ├── InternshipController.php   # Detail lowongan + apply
+│   │   ├── LowonganController.php     # Listing lowongan
+│   │   ├── MitraController.php        # Listing mitra
+│   │   ├── LogbookPdfController.php   # Export PDF logbook
+│   │   └── ProfileController.php      # Profil, status pendaftaran, logbook mahasiswa
 │   └── Middleware/
 │       ├── EnsureRole.php             # Guard: cek role sebelum akses panel
 │       ├── FilamentAuthenticate.php   # Redirect ke login jika belum auth
 │       └── RedirectNonStudentToDashboard.php  # alias: 'student.only'
 ├── Models/
 │   ├── User.php                       # Auth model, implements FilamentUser
-│   └── StudentProfile.php             # Profil mahasiswa (1-to-1 dengan User)
+│   ├── StudentProfile.php             # Profil mahasiswa (1-to-1 dengan User)
+│   ├── Dosen.php
+│   ├── Mentor.php
+│   ├── Mitra.php
+│   ├── InternshipPeriod.php
+│   ├── Vacancy.php
+│   ├── InternshipApplication.php
+│   ├── Logbook.php
+│   └── LogbookActivity.php
 └── Providers/
     └── Filament/
         ├── AdminPanelProvider.php
         ├── DosenPanelProvider.php
-        └── KoordinatorPanelProvider.php
+        ├── KoordinatorPanelProvider.php
+        └── MentorPanelProvider.php
 
 resources/
 ├── css/
@@ -91,14 +125,33 @@ resources/
 └── views/
     ├── layouts/main.blade.php         # Layout utama untuk halaman student
     ├── home.blade.php                 # Landing page
-    ├── profile.blade.php              # Halaman profil student
-    ├── edit.blade.php                 # Form edit profil student
-    └── auth/login.blade.php           # Halaman login student
+    ├── lowongan/index.blade.php       # Daftar lowongan
+    ├── mitra/index.blade.php          # Daftar perusahaan mitra
+    ├── vacancy-detail.blade.php       # Detail lowongan + apply
+    ├── profile/
+    │   ├── index.blade.php            # Profil, status pendaftaran, daftar logbook
+    │   ├── edit.blade.php             # Form edit profil student
+    │   ├── create-logbook.blade.php
+    │   └── show-logbook.blade.php
+    ├── pdf/logbook-out.blade.php      # Template export PDF logbook
+    ├── forms/components/signature-pad.blade.php
+    ├── components/navbar.blade.php
+    ├── components/footer.blade.php
+    └── auth/login.blade.php
 
 database/
 └── migrations/
     ├── ..._create_users_table.php
-    └── 2026_04_13_000000_create_student_profiles_table.php
+    ├── ..._create_student_profiles_table.php
+    ├── ..._create_mitras_table.php
+    ├── ..._create_mentors_table.php
+    ├── ..._create_dosens_table.php
+    ├── ..._create_internship_periods_table.php
+    ├── ..._create_vacancies_table.php
+    ├── ..._create_internship_applications_table.php
+    ├── ..._create_logbooks_table.php
+    ├── ..._create_logbook_activities_table.php
+    └── ..._create_imports/exports/failed_import_rows_tables.php
 
 routes/
 └── web.php                            # Semua route web (tidak ada api.php aktif)
@@ -113,7 +166,7 @@ routes/
 id          bigint PK
 username    string UNIQUE          ← = NIM untuk mahasiswa
 password    string (hashed)
-role        enum('student','supervisor','intern_coordinator','admin')
+role        enum('student','supervisor','intern_coordinator','admin','mentor')
 is_active   boolean default true
 remember_token
 deleted_at  (soft delete)
@@ -130,9 +183,9 @@ email           string UNIQUE nullable
 no_hp           string nullable
 program_studi   string nullable      ← enum: 'TI', 'SIB', 'PPLS'
 kelas           string(20) nullable
-semester        integer nullable
-tahun_ajaran    string(20) nullable
+angkatan        year nullable
 photo_path      string nullable      ← path relatif di disk 'public'
+signature_path  string nullable      ← tanda tangan mahasiswa di disk 'public'
 cv_path         string nullable      ← path relatif di disk 'public'
 khs_path        string nullable      ← path relatif di disk 'public'
 portofolio_url  string nullable
@@ -145,9 +198,134 @@ deleted_at      (soft delete)
 timestamps
 ```
 
+> `semester` bukan kolom database. Nilainya dihitung dinamis oleh accessor `StudentProfile::getSemesterAttribute()` dari `angkatan`.
+
+### Tabel `dosens`
+```
+id              bigint PK
+user_id         FK → users.id (cascade delete)
+nip             string UNIQUE
+full_name       string
+program_studi   string
+skills          json nullable
+phone           string nullable
+quota           integer default 5
+signature_path  string nullable
+deleted_at      (soft delete)
+timestamps
+```
+
+### Tabel `mitras`
+```
+id              bigint PK
+name            string UNIQUE
+address         text nullable
+industry_type   string nullable
+logo            string nullable      ← path relatif di disk 'public'
+deleted_at      (soft delete)
+timestamps
+```
+
+### Tabel `mentors`
+```
+id              bigint PK
+user_id         FK → users.id (cascade delete)
+mitra_id        FK → mitras.id (cascade delete)
+full_name       string
+signature_path  string nullable
+deleted_at      (soft delete)
+timestamps
+```
+
+### Tabel `internship_periods`
+```
+id          bigint PK
+name        string UNIQUE
+start_date  date
+end_date    date
+is_active   boolean default false
+timestamps
+```
+
+### Tabel `vacancies`
+```
+id              bigint PK
+coordinator_id  FK → users.id (cascade delete)
+period_id       FK → internship_periods.id nullable (cascade delete)
+mitra_id        FK → mitras.id nullable (cascade delete)
+position        json
+description     text
+quota           integer
+is_active       boolean default true
+end_date        date
+timestamps
+```
+
+### Tabel `internship_applications`
+```
+id              bigint PK
+period_id       FK → internship_periods.id nullable (cascade delete)
+student_id      FK → users.id (cascade delete)
+vacancy_id      FK → vacancies.id (cascade delete)
+position        string nullable
+status          enum('pending','accepted','rejected') default 'pending'
+lecturer_id     FK → dosens.id nullable (null on delete)
+mentor_id       FK → mentors.id nullable (cascade delete)
+applied_at      timestamp
+processed_at    timestamp nullable
+notes           text nullable
+timestamps
+```
+
+### Tabel `logbooks`
+```
+id                    bigint PK
+application_id         FK → internship_applications.id (cascade delete)
+start_date             date
+end_date               date
+status                 enum('draft','submitted','approved_by_mentor','approved_by_dosen','rejected') di migration terakhir
+student_submitted_at   timestamp nullable
+dosen_approved_at      timestamp nullable
+mentor_approved_at     timestamp nullable
+rejection_notes        text nullable
+timestamps
+```
+
+### Tabel `logbook_activities`
+```
+id          bigint PK
+logbook_id  FK → logbooks.id (cascade delete)
+date        date
+start_time  time
+end_time    time
+activity    text
+timestamps
+```
+
+### Tabel Infrastruktur Filament/Queue
+```
+sessions
+cache
+jobs
+imports
+failed_import_rows
+exports
+```
+
 ### Relasi
 - `User` hasOne `StudentProfile`
+- `User` hasOne `Dosen`
+- `User` hasOne `Mentor`
+- `User` hasMany `InternshipApplication` sebagai student
 - `StudentProfile` belongsTo `User`
+- `Dosen` belongsTo `User`, hasMany `InternshipApplication` sebagai lecturer
+- `Mitra` hasMany `Mentor`, hasMany `Vacancy`, hasManyThrough `InternshipApplication`
+- `Mentor` belongsTo `User`, belongsTo `Mitra`, hasMany `InternshipApplication`
+- `InternshipPeriod` hasMany `Vacancy` dan `InternshipApplication`
+- `Vacancy` belongsTo `User` sebagai coordinator, belongsTo `Mitra`, belongsTo `InternshipPeriod`, hasMany `InternshipApplication`
+- `InternshipApplication` belongsTo `User` sebagai student, belongsTo `Vacancy`, `Dosen`, `Mentor`, dan `InternshipPeriod`
+- `Logbook` belongsTo `InternshipApplication`, hasMany `LogbookActivity`
+- `LogbookActivity` belongsTo `Logbook`
 - `users.username` selalu sinkron dengan `student_profiles.nim`
 
 ---
@@ -160,7 +338,8 @@ timestamps
 
 Titik sinkronisasi yang sudah ada:
 - `EditStudentProfile::afterSave()` → sync setelah edit via Filament admin panel
-- `ProfileController::update()` → sync setelah edit via halaman web (admin role)
+- `ProfileController::update()` → sync setelah edit via halaman web ketika admin mengubah NIM
+- `StudentProfileImporter::afterSave()` → sync setelah import CSV
 
 ### 6.2 Reset Password
 - Reset password hanya mengupdate kolom `password` di tabel `users`
@@ -170,13 +349,43 @@ Titik sinkronisasi yang sudah ada:
 ### 6.3 Upload File
 - Semua file disimpan di disk `public` (symlink via `php artisan storage:link`)
 - File lama otomatis dihapus oleh model event `saved` di `StudentProfile::booted()`
-- Field file: `photo_path`, `cv_path`, `khs_path`
+- Field file mahasiswa: `photo_path`, `signature_path`, `cv_path`, `khs_path`
+- Field file lain: `dosens.signature_path`, `mentors.signature_path`, `mitras.logo`
 - Path yang disimpan ke DB adalah path **relatif** (bukan URL lengkap)
 - Untuk generate URL gunakan `Storage::url($path)` atau `Storage::disk('public')->url($path)`
 
 ### 6.4 Soft Delete
-- Kedua model (`User`, `StudentProfile`) menggunakan `SoftDeletes`
+- Model yang aktif menggunakan trait `SoftDeletes`: `StudentProfile`, `Dosen`, `Mitra`, dan `Mentor`
+- Tabel `users` memiliki kolom `deleted_at`, tetapi model `User` saat ini belum memakai trait `SoftDeletes`
+- Tabel `logbooks` saat ini tidak memiliki kolom `deleted_at` pada migration aktif dan model `Logbook` belum memakai trait `SoftDeletes`
 - File di storage **tidak dihapus** saat soft delete (agar bisa dipulihkan)
+
+### 6.5 Periode Magang Aktif
+- Hanya boleh ada satu `InternshipPeriod` aktif dalam satu waktu
+- `InternshipPeriod::booted()` otomatis menonaktifkan periode aktif lain ketika satu periode diset `is_active = true`
+- Listing lowongan publik hanya menampilkan lowongan dari periode aktif
+
+### 6.6 Pendaftaran Magang
+- Student hanya dapat apply jika profil lengkap: data pribadi, CV, KHS, skills, dan portofolio
+- Student tidak boleh punya lebih dari satu lamaran dengan status `pending` atau `accepted`
+- Lowongan harus `is_active = true` dan `end_date` belum lewat
+- Koordinator memproses pendaftaran dan menetapkan dosen/mentor pembimbing
+- Perubahan `lecturer_id` pada `InternshipApplication` otomatis mengatur kuota dosen: decrement dosen baru, increment dosen lama
+
+### 6.7 Logbook
+- Student hanya bisa membuat logbook jika punya `InternshipApplication` berstatus `accepted`
+- Status logbook yang dipakai UI/controller: `draft`, `submitted`, `revised`, `approved_by_mentor`, `approved_by_dosen`, `rejected`
+- **Gotcha saat ini:** migration terakhir enum `logbooks.status` belum menyertakan `revised`, sementara `ProfileController` dan beberapa resource Filament sudah memakai status `revised`. Jika menyentuh flow logbook, selaraskan enum database dan kode aplikasi terlebih dahulu.
+- Submit/revisi logbook wajib memiliki `student_profiles.signature_path`
+- Export PDF logbook menggunakan `LogbookPdfController` + `barryvdh/laravel-dompdf`
+
+### 6.8 Import CSV Mahasiswa
+- Import memakai Filament `ImportAction` melalui `StudentProfileImporter`
+- Queue import menggunakan tabel `jobs`; jalankan worker dengan `php artisan queue:work` atau `composer dev`
+- Tabel `imports`, `failed_import_rows`, dan `exports` harus sudah dimigrasikan
+- Re-import berdasarkan `nim` akan update profil yang sama
+- Akun student baru dibuat otomatis dengan `username = NIM`, `password = NIM` (hashed)
+- Akun lama yang sudah ada tidak boleh di-reset password-nya saat import ulang
 
 ---
 
@@ -337,8 +546,18 @@ Setiap method **publik** wajib memiliki docblock minimal:
 | Admin | `App\Filament\Resources` | `App\Filament\Widgets` | `App\Filament\Pages` |
 | Dosen | `App\Filament\Dosen\Resources` | `App\Filament\Dosen\Widgets` | `App\Filament\Dosen\Pages` |
 | Koordinator | `App\Filament\Koordinator\Resources` | `App\Filament\Koordinator\Widgets` | `App\Filament\Koordinator\Pages` |
+| Mentor | `App\Filament\Mentor\Resources` | `App\Filament\Mentor\Widgets` | `App\Filament\Mentor\Pages` |
 
-### 8.2 Membuat Resource Baru
+### 8.2 Resource Aktif per Panel
+
+| Panel | Resource/Page Utama |
+|---|---|
+| Admin | `StudentProfileResource`, `DosenResource`, `MentorResource`, `MitraResource`, `InternshipPeriodResource`, `VacancyResource` |
+| Dosen | `MahasiswaBimbinganResource`, `Logbooks/LogbookResource`, `Pages/EditProfile` |
+| Koordinator | `Dosens/DosenResource`, `Mentors/MentorResource`, `Mitras/MitraResource`, `Vacancies/VacancyResource`, `InternshipApplications/InternshipApplicationResource` |
+| Mentor | `MahasiswaBimbingan/MahasiswaBimbinganResource`, `Logbooks/LogbookResource`, `Pages/EditProfile` |
+
+### 8.3 Membuat Resource Baru
 
 ```bash
 # Untuk panel admin
@@ -349,16 +568,21 @@ php artisan make:filament-resource NamaModel --panel=dosen
 
 # Untuk panel koordinator
 php artisan make:filament-resource NamaModel --panel=koordinator
+
+# Untuk panel mentor
+php artisan make:filament-resource NamaModel --panel=mentor
 ```
 
-### 8.3 Filament v4 API — Hal yang Berbeda dari v3
+### 8.4 Filament v4 API — Hal yang Berbeda dari v3
 
 - `Schema` digunakan, bukan `Form` (`form(Schema $schema): Schema`)
 - `Section` diimport dari `Filament\Schemas\Components\Section`
 - `Action` dan `BulkAction` diimport dari `Filament\Actions\*` (bukan `Filament\Tables\Actions\*`)
 - `discoverResources()` menggunakan path absolut via `app_path()`
+- Resource Filament v4 dapat dipisah ke folder `Schemas/`, `Tables/`, `Pages/`, dan `RelationManagers/`
+- Import CSV gunakan `Filament\Actions\Imports\Importer` dan `ImportAction`, bukan parser CSV manual
 
-### 8.4 Notifikasi Filament
+### 8.5 Notifikasi Filament
 ```php
 use Filament\Notifications\Notification;
 
@@ -494,9 +718,13 @@ Route::middleware('guest')->group(function () {
 - ❌ **Jangan** query database langsung di blade — lakukan di Controller atau Model scope
 - ❌ **Jangan** menggunakan `email` di tabel `users` untuk login — sistem ini pakai `username`
 - ❌ **Jangan** taruh resource Admin di folder `Dosen/` atau sebaliknya — namespace harus sesuai panel
+- ❌ **Jangan** taruh resource Mentor di folder `Dosen/`/`Koordinator/` atau sebaliknya — namespace harus sesuai panel
 - ❌ **Jangan** update `nim` di `student_profiles` tanpa sync `username` di `users`
 - ❌ **Jangan** hardcode URL storage — gunakan `Storage::url($path)`
 - ❌ **Jangan** gunakan `email` Laravel default di `users` — tabel ini tidak memiliki kolom email (email ada di `student_profiles`)
+- ❌ **Jangan** reset password akun mahasiswa lama ketika import CSV ulang
+- ❌ **Jangan** membuat query HTTP/API eksternal di Blade — ambil data di Controller
+- ❌ **Jangan** mengubah kuota dosen langsung dari view; perubahan kuota mengikuti assignment `lecturer_id` pada `InternshipApplication`
 
 ---
 
@@ -507,8 +735,11 @@ Route::middleware('guest')->group(function () {
 - [ ] Apakah file upload menggunakan disk `public` dengan path relatif?
 - [ ] Apakah resource Filament diletakkan di folder yang sesuai dengan panelnya?
 - [ ] Apakah route halaman student sudah dilindungi middleware `student.only`?
+- [ ] Apakah halaman publik yang boleh diakses guest tetap aman untuk user non-student via `student.only`?
 - [ ] Apakah tidak ada logika bisnis di file blade?
 - [ ] Apakah Tailwind class sudah mengikuti pola yang konsisten?
+- [ ] Jika menambah import/export Filament, apakah migration tabel package dan queue worker sudah diperhatikan?
+- [ ] Jika menambah file upload baru, apakah path relatif disimpan dan lifecycle file lama sudah jelas?
 
 ---
 
@@ -531,12 +762,18 @@ php artisan storage:link    # WAJIB untuk file upload
 composer dev
 # atau manual:
 php artisan serve
+php artisan queue:work
 npm run dev
 ```
 
 ---
 
-## 14. Cara File Ini Digunakan
+## 14. UI Skills
+Buat UI sesuai standart professional academic web app UI, clean layout, formal but modern design, modern clean UI, responsive layout, soft rounded corners, spacious padding, elegant typography, balanced spacing, and consistent design.
+
+---
+
+## 15. Cara File Ini Digunakan
 
 ### Oleh AI Editor (Cursor, GitHub Copilot, dll.)
 File `AGENTS.md` di root project secara otomatis dibaca oleh beberapa AI editor sebagai
@@ -556,5 +793,3 @@ Kapan file ini perlu diupdate:
 - Menemukan gotcha/bug pola tertentu → tambahkan ke Seksi 11
 
 ---
-
-

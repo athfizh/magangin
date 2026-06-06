@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Imports\MitraImporter;
 use App\Filament\Resources\MitraResource\Pages;
 use App\Models\Mitra;
 use Filament\Actions\Action;
@@ -9,6 +10,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\ImportAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -205,6 +207,19 @@ class MitraResource extends Resource
                     ->icon('heroicon-o-plus')
                     ->color('primary')
                     ->url(fn() => static::getUrl('create')),
+                ImportAction::make('importMitras')
+                    ->label('Import CSV')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->importer(MitraImporter::class)
+                    ->registerModalActions([
+                        Action::make('downloadExample')
+                            ->label('Download example CSV file')
+                            ->link()
+                            ->url(asset('docs/CSV%20Mitra%20Template.csv'), shouldOpenInNewTab: true)
+                            ->extraAttributes([
+                                'download' => 'CSV Mitra Template.csv',
+                            ]),
+                    ]),
             ])
             ->actions([
                 ViewAction::make(),

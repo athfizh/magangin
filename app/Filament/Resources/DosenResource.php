@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Imports\DosenImporter;
 use App\Filament\Resources\DosenResource\Pages;
 use App\Models\Dosen;
 use App\Models\User;
@@ -10,6 +11,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\ImportAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -317,6 +319,19 @@ class DosenResource extends Resource
                     ->icon('heroicon-o-plus')
                     ->color('primary')
                     ->url(fn() => static::getUrl('create')),
+                ImportAction::make('importDosens')
+                    ->label('Import CSV')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->importer(DosenImporter::class)
+                    ->registerModalActions([
+                        Action::make('downloadExample')
+                            ->label('Download example CSV file')
+                            ->link()
+                            ->url(asset('docs/CSV%20Dosen%20Template.csv'), shouldOpenInNewTab: true)
+                            ->extraAttributes([
+                                'download' => 'CSV Dosen Template.csv',
+                            ]),
+                    ]),
             ])
             // fitur reset password dosen (lupa dipush terpisah)
             ->actions([

@@ -35,6 +35,7 @@ class KoordinatorPanelProvider extends PanelProvider
                 'primary' => Color::Blue,
             ])
             ->brandName('Koordinator Magang Dashboard')
+            ->favicon(asset('images/logo-magangin.png'))
             ->discoverResources(in: app_path('Filament/Koordinator/Resources'), for: 'App\\Filament\\Koordinator\\Resources')
             ->discoverPages(in: app_path('Filament/Koordinator/Pages'), for: 'App\\Filament\\Koordinator\\Pages')
             ->pages([
