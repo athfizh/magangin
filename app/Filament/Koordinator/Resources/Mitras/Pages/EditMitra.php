@@ -30,6 +30,8 @@ class EditMitra extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
+        $data['logo'] = null;
+
         $data['mentors'] = $this->record->mentors->map(function ($mentor) {
             return [
                 'id' => $mentor->id,
@@ -46,6 +48,10 @@ class EditMitra extends EditRecord
             $mentorsData = $data['mentors'] ?? [];
 
             unset($data['mentors']);
+
+            if (blank($data['logo'] ?? null)) {
+                unset($data['logo']);
+            }
 
             $record->update($data);
 
@@ -77,7 +83,7 @@ class EditMitra extends EditRecord
                     $user = User::create([
                         'username' => $mentorData['full_name'],
                         'password' => Hash::make(
-                            $mentorData['full_name'] . 'secret'
+                            $mentorData['full_name']
                         ),
                         'role' => 'mentor',
                         'is_active' => true,

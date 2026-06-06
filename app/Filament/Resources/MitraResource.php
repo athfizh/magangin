@@ -18,6 +18,9 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 
 /**
  * Filament v4 Resource untuk CRUD data Mitra (Perusahaan) di Admin Panel.
@@ -111,11 +114,24 @@ class MitraResource extends Resource
                             ->placeholder('Nama lengkap perusahaan')
                             ->columnSpanFull(),
 
-                        Forms\Components\Textarea::make('address')
-                            ->label('Alamat')
-                            ->rows(3)
-                            ->placeholder('Alamat lengkap perusahaan')
-                            ->columnSpanFull(),
+                        Forms\Components\Select::make('address')
+                            ->label('Provinsi')
+                            ->options(function (): array {
+                                $response = Http::get('https://wilayah.id/api/provinces.json');
+
+                                if (! $response->successful()) {
+                                    return [];
+                                }
+
+                                return collect($response->json('data'))
+                                    ->pluck('name', 'name')
+                                    ->all();
+                            })
+                            ->searchable()
+                            ->preload()
+                            ->required()
+                            ->placeholder('Pilih provinsi')
+                            ->columnSpan(1),
 
                         Forms\Components\TextInput::make('industry_type')
                             ->label('Jenis Industri')
@@ -132,6 +148,25 @@ class MitraResource extends Resource
                     ->description('Upload logo perusahaan untuk ditampilkan di halaman lowongan (opsional).')
                     ->icon('heroicon-o-photo')
                     ->schema([
+                        Forms\Components\Placeholder::make('logo_preview')
+                            ->label('Logo Saat Ini')
+                            ->content(function (?Mitra $record): HtmlString {
+                                if (! $record?->logo || ! Storage::disk('public')->exists($record->logo)) {
+                                    return new HtmlString('<span class="text-sm text-gray-500 dark:text-gray-400">Belum ada logo mitra.</span>');
+                                }
+
+                                $url = Storage::disk('public')->url($record->logo);
+                                $name = e($record->name ?? 'Mitra');
+
+                                return new HtmlString(
+                                    '<div class="flex items-center gap-4">'
+                                    . '<img src="' . e($url) . '" alt="Logo ' . $name . '" class="h-28 w-28 rounded-lg object-contain bg-white p-2 ring-1 ring-gray-200 dark:ring-gray-700">'
+                                    . '</div>'
+                                );
+                            })
+                            ->visible(fn($livewire) => $livewire instanceof Pages\EditMitra || $livewire instanceof Pages\ViewMitra)
+                            ->columnSpan(1),
+
                         Forms\Components\FileUpload::make('logo')
                             ->label('Logo')
                             ->image()
@@ -139,9 +174,12 @@ class MitraResource extends Resource
                             ->directory('logos/mitra')
                             ->imagePreviewHeight('100')
                             ->maxSize(2048)
+                            ->dehydrated(fn($state): bool => filled($state))
+                            ->hidden(fn($livewire) => $livewire instanceof Pages\ViewMitra)
                             ->helperText('Format: JPG, PNG, WebP. Maks 2MB.')
-                            ->columnSpanFull(),
+                            ->columnSpan(fn($livewire) => $livewire instanceof Pages\CreateMitra ? 2 : 1),
                     ])
+                    ->columns(2)
                     ->columnSpanFull(),
             ]);
     }

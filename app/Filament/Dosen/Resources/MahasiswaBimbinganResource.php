@@ -79,7 +79,7 @@ class MahasiswaBimbinganResource extends Resource
                                 if ($path) {
                                     $url = Storage::disk('public')->url($path);
                                     return new HtmlString(
-                                        "<img src='{$url}' class='w-20 h-20 rounded-full object-cover ring-2 ring-blue-200' />"
+                                        "<img src='{$url}' class='rounded-full object-cover ring-2 ring-blue-200' style='width: 6rem; height: 6rem; object-fit: cover;' />"
                                     );
                                 }
                                 return '—';
@@ -192,7 +192,7 @@ class MahasiswaBimbinganResource extends Resource
                     ->schema([
                         Forms\Components\Placeholder::make('company_name')
                             ->label('Perusahaan / Instansi')
-                            ->content(fn($record) => $record?->vacancy?->company_name ?? '—')
+                            ->content(fn($record) => $record?->vacancy?->mitra->name ?? '—')
                             ->columnSpan(1),
 
                         Forms\Components\Placeholder::make('position')
@@ -202,7 +202,7 @@ class MahasiswaBimbinganResource extends Resource
 
                         Forms\Components\Placeholder::make('location')
                             ->label('Lokasi')
-                            ->content(fn($record) => $record?->vacancy?->location ?? '—')
+                            ->content(fn($record) => $record?->vacancy?->mitra->address ?? '—')
                             ->columnSpan(1),
 
                         Forms\Components\Placeholder::make('applied_at')

@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\InternshipApplication;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use App\Models\StudentProfile;
 
 class ProfileController extends Controller
@@ -25,6 +27,7 @@ class ProfileController extends Controller
         $periods = [];
         $logbooks = collect();
         $activeApplication = null;
+        $canCreateLogbook = false;
 
         if ($tab === 'ringkasan') {
             $activeApplication = $user->internshipApplications()
@@ -50,7 +53,15 @@ class ProfileController extends Controller
             $periods = \App\Models\InternshipPeriod::orderBy('start_date', 'desc')->get();
 
             // Ambil semua logbook milik mahasiswa ini, eager-load activities
-            $application = $user->internshipApplications()->where('status', 'accepted')->first();
+            $applicationQuery = $user->internshipApplications()->where('status', 'accepted');
+
+            if ($request->filled('period_id')) {
+                $applicationQuery->where('period_id', $request->period_id);
+            }
+
+            $application = $applicationQuery->first();
+            $canCreateLogbook = (bool) $application;
+
             if ($application) {
                 $query = \App\Models\Logbook::where('application_id', $application->id)
                     ->with('activities')
@@ -70,7 +81,7 @@ class ProfileController extends Controller
             }
         }
 
-        return view('profile.index', compact('user', 'profile', 'isStudent', 'tab', 'applications', 'periods', 'logbooks', 'activeApplication'));
+        return view('profile.index', compact('user', 'profile', 'isStudent', 'tab', 'applications', 'periods', 'logbooks', 'activeApplication', 'canCreateLogbook'));
     }
 
     /**
@@ -212,6 +223,44 @@ class ProfileController extends Controller
     }
 
     /**
+     * Show the student's account settings page.
+     */
+    public function settings()
+    {
+        $user = auth()->user();
+        $profile = $user->studentProfile;
+
+        return view('profile.settings', compact('user', 'profile'));
+    }
+
+    /**
+     * Update the student's account password.
+     */
+    public function updatePassword(Request $request)
+    {
+        $user = auth()->user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ]);
+
+        if (!Hash::check($validated['current_password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => 'Password saat ini tidak sesuai.',
+            ]);
+        }
+
+        $user->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return redirect()
+            ->route('profile.settings')
+            ->with('success', 'Password berhasil diperbarui.');
+    }
+
+    /**
      * Delete the profile (admin only).
      */
     public function destroy()
@@ -246,8 +295,6 @@ class ProfileController extends Controller
     public function storeLogbook(Request $request)
     {
         $request->validate([
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
             'activities' => 'required|array|min:1',
             'activities.*.date' => 'required|date',
             'activities.*.start_time' => 'required',
@@ -266,11 +313,17 @@ class ProfileController extends Controller
         }
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($request, $application, $status) {
+            $activityDates = collect($request->activities)
+                ->pluck('date')
+                ->filter()
+                ->sort()
+                ->values();
+
             // 1. Simpan logbook (header)
             $logbook = \App\Models\Logbook::create([
                 'application_id' => $application->id,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
+                'start_date' => $activityDates->first(),
+                'end_date' => $activityDates->last(),
                 'status' => $status,
                 'student_submitted_at' => $status === 'submitted' ? now() : null,
             ]);
@@ -332,8 +385,6 @@ class ProfileController extends Controller
         abort_if(!in_array($logbook->status, ['draft', 'rejected']), 403);
 
         $request->validate([
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
             'activities' => 'required|array|min:1',
             'activities.*.date' => 'required|date',
             'activities.*.start_time' => 'required',
@@ -345,18 +396,20 @@ class ProfileController extends Controller
         
         $status = $request->input('action') === 'submit' ? 'submitted' : 'draft';
         
-        if ($status === 'submitted' && $logbook->status === 'rejected') {
-            $status = 'revised';
-        }
-
-        if (in_array($status, ['submitted', 'revised']) && empty($profile->signature_path)) {
+        if ($status === 'submitted' && empty($profile->signature_path)) {
             return redirect()->back()->with('error', 'Anda harus mengatur tanda tangan di profil terlebih dahulu sebelum mengirim logbook.')->withInput();
         }
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($request, $logbook, $status) {
+            $activityDates = collect($request->activities)
+                ->pluck('date')
+                ->filter()
+                ->sort()
+                ->values();
+
             $logbook->update([
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
+                'start_date' => $activityDates->first(),
+                'end_date' => $activityDates->last(),
                 'status' => $status,
                 'student_submitted_at' => $status === 'submitted' ? now() : $logbook->student_submitted_at,
             ]);
@@ -382,7 +435,7 @@ class ProfileController extends Controller
             \App\Models\LogbookActivity::insert($activities);
         });
 
-        $message = in_array($status, ['submitted', 'revised'])
+        $message = $status === 'submitted'
             ? 'Logbook berhasil disubmit dan dikirim ke Dosen Pembimbing.'
             : 'Logbook berhasil disimpan sebagai Draft.';
 

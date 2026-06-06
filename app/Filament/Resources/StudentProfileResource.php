@@ -20,6 +20,8 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 /**
@@ -55,7 +57,7 @@ class StudentProfileResource extends Resource
     {
         return 'Mahasiswa';
     }
-    
+
 
 
     // public static function getNavigationGroup(): ?string
@@ -112,6 +114,25 @@ class StudentProfileResource extends Resource
                     ->description('Informasi pribadi dan data akademik mahasiswa.')
                     ->icon('heroicon-o-identification')
                     ->schema([
+                        Forms\Components\Placeholder::make('photo_preview')
+                            ->label('Foto Profil Saat Ini')
+                            ->content(function (?StudentProfile $record): HtmlString {
+                                if (!$record?->photo_path || !Storage::disk('public')->exists($record->photo_path)) {
+                                    return new HtmlString('<span class="text-sm text-gray-500 dark:text-gray-400">Belum ada foto profil.</span>');
+                                }
+
+                                $url = Storage::disk('public')->url($record->photo_path);
+                                $name = e($record->full_name ?? 'Mahasiswa');
+
+                                return new HtmlString(
+                                    '<div class="flex items-center gap-4">'
+                                    . '<img src="' . e($url) . '" alt="Foto ' . $name . '" class="h-28 w-28 rounded-full object-cover ring-1 ring-gray-200 dark:ring-gray-700">'
+                                    . '</div>'
+                                );
+                            })
+                            ->visible(fn($livewire) => $livewire instanceof Pages\EditStudentProfile || $livewire instanceof Pages\ViewStudentProfile)
+                            ->columnSpanFull(),
+
                         Forms\Components\FileUpload::make('photo_path')
                             ->label('Foto Profil')
                             ->image()
@@ -120,6 +141,8 @@ class StudentProfileResource extends Resource
                             ->maxSize(2048)
                             ->imageEditor()
                             ->avatar()
+                            ->dehydrated(fn($state): bool => filled($state))
+                            ->hidden(fn($livewire) => $livewire instanceof Pages\ViewStudentProfile)
                             ->helperText('Maks. 2 MB. Format JPG / PNG.')
                             ->columnSpanFull(),
                         Forms\Components\TextInput::make('full_name')
@@ -159,7 +182,7 @@ class StudentProfileResource extends Resource
                             ->numeric()
                             ->placeholder('Misal: 2022')
                             ->minValue(2000)
-                            ->maxValue((int)date('Y') + 1),
+                            ->maxValue((int) date('Y') + 1),
 
 
                         Forms\Components\TextInput::make('email')
@@ -281,7 +304,7 @@ class StudentProfileResource extends Resource
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('angkatan')
                     ->label('Angkatan (Semester)')
-                    ->formatStateUsing(fn ($record) => $record->angkatan . ' (Smt ' . $record->semester . ')'),
+                    ->formatStateUsing(fn($record) => $record->angkatan . ' (Smt ' . $record->semester . ')'),
                 Tables\Columns\IconColumn::make('user.is_active')
                     ->label('Aktif')
                     ->boolean(),

@@ -28,16 +28,14 @@ class CreateStudentProfile extends CreateRecord
      */
     protected function handleRecordCreation(array $data): Model
     {
-        $nim      = $data['nim'];
-        $role     = $data['role']          ?? 'student';
+        $nim = $data['nim'];
+        $role = $data['role'] ?? 'student';
         $isActive = (bool) ($data['is_active_user'] ?? true);
 
-        $plainPassword = Str::random(12);
-
         $user = User::create([
-            'username'  => $nim,
-            'password'  => Hash::make($plainPassword),
-            'role'      => $role,
+            'username' => $nim,
+            'password' => Hash::make($nim),
+            'role' => $role,
             'is_active' => $isActive,
         ]);
 
@@ -47,7 +45,7 @@ class CreateStudentProfile extends CreateRecord
         $data['user_id'] = $user->id;
 
         // Flash credentials for afterCreate notification
-        session()->flash('new_user_password', $plainPassword);
+        session()->flash('new_user_password', $nim);
         session()->flash('new_user_username', $nim);
 
         return StudentProfile::create($data);
@@ -64,7 +62,7 @@ class CreateStudentProfile extends CreateRecord
         if ($password && $username) {
             Notification::make()
                 ->title('✅ Akun Berhasil Dibuat!')
-                ->body("**Username:** {$username}\n**Password:** {$password}\n\nSalin dan berikan kredensial ini ke mahasiswa. Password tidak bisa dilihat lagi setelah ini.")
+                ->body("Username: {$username}\nPassword: {$password}\n\nSalin dan berikan kredensial ini ke mahasiswa. Password tidak bisa dilihat lagi setelah ini.")
                 ->success()
                 ->persistent()
                 ->send();

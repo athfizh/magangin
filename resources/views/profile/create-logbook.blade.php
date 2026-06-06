@@ -8,10 +8,10 @@
         switch ($name) {
             case "TI":
                 return "Teknik Informatika";
-            case "SI":
-                return "Sistem Informasi";
-            case "MI":
-                return "Manajemen Informatika";
+            case "SIB":
+                return "Sistem Informasi Bisnis";
+            case "PPLS":
+                return "Pengembangan Piranti Lunak Situs";
             default:
                 return "-";
         }
@@ -86,17 +86,17 @@
                         </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Mulai <span
-                                    class="text-red-500">*</span></label>
-                            <input type="date" name="start_date" required
-                                class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)]">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Mulai</label>
+                            <input type="date" name="start_date" id="startDate" readonly
+                                class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-900 outline-none cursor-not-allowed">
+                            <p class="mt-1.5 text-xs text-gray-500">Otomatis dari tanggal aktivitas paling awal.</p>
                         </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Akhir <span
-                                    class="text-red-500">*</span></label>
-                            <input type="date" name="end_date" required
-                                class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 outline-none transition-all hover:border-gray-300 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.08)]">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Akhir</label>
+                            <input type="date" name="end_date" id="endDate" readonly
+                                class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-900 outline-none cursor-not-allowed">
+                            <p class="mt-1.5 text-xs text-gray-500">Otomatis dari tanggal aktivitas paling akhir.</p>
                         </div>
 
                         <div>
@@ -129,6 +129,20 @@
                 </div>
 
                 <div class="p-6 bg-white border-r border-b border-l border-gray-200 rounded-b-lg">
+                    <div class="mb-5 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+                        <svg class="mt-0.5 h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9" />
+                            <path d="M12 4h9" />
+                            <path d="M4 9h16" />
+                            <path d="M4 15h16" />
+                            <path d="M4 4v16" />
+                        </svg>
+                        <div>
+                            <p class="font-semibold">Logbook sebaiknya berisi minimal 7 hari kegiatan atau 1 minggu.</p>
+                            <p class="mt-1 text-blue-700">Tanggal mulai dan tanggal akhir akan dihitung otomatis dari baris aktivitas pertama dan terakhir berdasarkan tanggal yang diisi.</p>
+                        </div>
+                    </div>
                     <div class="overflow-x-auto border border-gray-200 rounded-xl bg-white">
                         <table class="w-full text-left border-collapse" id="activitiesTable">
                             <thead>
@@ -214,7 +228,19 @@
             document.addEventListener('DOMContentLoaded', function () {
                 const tbody = document.getElementById('tableBody');
                 const addRowBtn = document.getElementById('addRowBtn');
+                const startDateInput = document.getElementById('startDate');
+                const endDateInput = document.getElementById('endDate');
                 let rowCount = 1;
+
+                function syncLogbookDateRange() {
+                    const dates = Array.from(tbody.querySelectorAll('input[type="date"]'))
+                        .map(input => input.value)
+                        .filter(Boolean)
+                        .sort();
+
+                    startDateInput.value = dates[0] || '';
+                    endDateInput.value = dates[dates.length - 1] || '';
+                }
 
                 // Fungsi tambah baris
                 addRowBtn.addEventListener('click', function () {
@@ -251,6 +277,13 @@
                     tbody.appendChild(tr);
                     rowCount++;
                     updateDeleteButtons();
+                    syncLogbookDateRange();
+                });
+
+                tbody.addEventListener('change', function (e) {
+                    if (e.target.matches('input[type="date"]')) {
+                        syncLogbookDateRange();
+                    }
                 });
 
                 // Event delegation untuk tombol hapus baris
@@ -259,6 +292,7 @@
                     if (btn && !btn.disabled) {
                         btn.closest('tr').remove();
                         updateDeleteButtons();
+                        syncLogbookDateRange();
                     }
                 });
 
@@ -277,6 +311,8 @@
                         });
                     }
                 }
+
+                syncLogbookDateRange();
             });
         </script>
     @endpush

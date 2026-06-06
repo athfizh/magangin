@@ -175,19 +175,30 @@
                             </svg>
                             Ubah Profil
                         </a>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit"
-                                class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50">
+                        <div class="grid grid-cols-[auto_1fr] gap-3 sm:flex lg:grid lg:grid-cols-[auto_1fr]">
+                            <a href="{{ route('profile.settings') }}"
+                                class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
+                                aria-label="Pengaturan akun" title="Pengaturan akun">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                                    <path d="m16 17 5-5-5-5" />
-                                    <path d="M21 12H9" />
+                                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.51a2 2 0 0 1 1-1.72l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z" />
+                                    <circle cx="12" cy="12" r="3" />
                                 </svg>
-                                Keluar
-                            </button>
-                        </form>
+                            </a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit"
+                                    class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 text-sm font-semibold text-red-600 transition hover:bg-red-50">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                        <path d="m16 17 5-5-5-5" />
+                                        <path d="M21 12H9" />
+                                    </svg>
+                                    Keluar
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -424,20 +435,25 @@
                                     @endphp
                                     <article
                                         class="rounded-2xl border border-l-4 border-slate-200 {{ $statusInfo['accent'] }} bg-slate-50 p-5 transition hover:border-blue-200 hover:bg-white hover:shadow-sm">
-                                        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                                            <div class="min-w-0">
-                                                <div class="flex flex-wrap items-center gap-2">
-                                                    <span
-                                                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold {{ $statusInfo['badge'] }}">
-                                                        <span class="h-1.5 w-1.5 rounded-full {{ $statusInfo['dot'] }}"></span>
-                                                        {{ $statusInfo['label'] }}
-                                                    </span>
-                                                    <span class="text-xs font-medium text-slate-500">
-                                                        Lamar {{ $app->applied_at ? $app->applied_at->format('d M Y') : '-' }}
-                                                    </span>
+                                        <div class="min-w-0">
+                                            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                                                <div class="min-w-0">
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <span
+                                                            class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold {{ $statusInfo['badge'] }}">
+                                                            <span class="h-1.5 w-1.5 rounded-full {{ $statusInfo['dot'] }}"></span>
+                                                            {{ $statusInfo['label'] }}
+                                                        </span>
+                                                        <span class="text-xs font-medium text-slate-500">
+                                                            Lamar {{ $app->applied_at ? $app->applied_at->format('d M Y') : '-' }}
+                                                        </span>
+                                                    </div>
+                                                    <h3 class="mt-3 text-lg font-semibold text-slate-950">
+                                                        {{ $app->vacancy->mitra->name ?? '-' }}
+                                                    </h3>
+                                                    <p class="mt-1 text-sm font-medium text-blue-700">{{ $app->position ?? 'Posisi Umum' }}</p>
                                                 </div>
-                                                <div
-                                                    class="mt-4 flex flex-wrap items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ring-1 {{ $statusInfo['panel'] }}">
+                                                <div class="flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold ring-1 {{ $statusInfo['panel'] }}">
                                                     <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-xs">
                                                         {{ $statusInfo['step'] }}
                                                     </span>
@@ -454,10 +470,26 @@
                                                         </p>
                                                     </div>
                                                 </div>
-                                                <h3 class="mt-4 text-lg font-semibold text-slate-950">
-                                                    {{ $app->vacancy->mitra->name ?? '-' }}
-                                                </h3>
-                                                <p class="mt-1 text-sm font-medium text-blue-700">{{ $app->position ?? 'Posisi Umum' }}</p>
+                                            </div>
+                                                @if($app->status === 'rejected' && filled($app->notes))
+                                                    <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                                                        <div class="flex items-start gap-3">
+                                                            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-red-600 ring-1 ring-red-100">
+                                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                                    stroke-linejoin="round" aria-hidden="true">
+                                                                    <path d="M12 9v4" />
+                                                                    <path d="M12 17h.01" />
+                                                                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <div class="min-w-0">
+                                                                <p class="text-sm font-semibold text-red-800">Catatan Penolakan</p>
+                                                                <p class="mt-1 whitespace-pre-line break-words text-sm leading-6 text-red-700">{{ $app->notes }}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endif
                                                 <div class="mt-4 grid gap-3 text-sm text-slate-600 sm:grid-cols-2 xl:grid-cols-4">
                                                     <div class="rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200">
                                                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Periode</p>
@@ -476,7 +508,6 @@
                                                         <p class="mt-1 font-semibold text-slate-800">{{ $statusInfo['label'] }}</p>
                                                     </div>
                                                 </div>
-                                            </div>
                                         </div>
                                     </article>
                                 @empty
@@ -513,14 +544,16 @@
                                         dan buka detail laporan mingguan.</p>
                                 </div>
                             </div>
-                            <a href="{{ route('profile.logbooks.create') }}"
-                                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100">
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
-                                    aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                                </svg>
-                                Buat Logbook
-                            </a>
+                            @if($canCreateLogbook)
+                                <a href="{{ route('profile.logbooks.create') }}"
+                                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100">
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                        aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    Buat Logbook
+                                </a>
+                            @endif
                         </div>
 
                         <form method="GET" action="{{ route('profile.show') }}"
