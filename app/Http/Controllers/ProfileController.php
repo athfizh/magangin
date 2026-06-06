@@ -104,7 +104,7 @@ class ProfileController extends Controller
                 'kelas' => 'nullable|string|max:20',
                 'angkatan' => 'nullable|integer|min:2000',
 
-                'email' => 'required|email|unique:student_profiles,email,' . $profileId,
+                'email' => 'nullable|email|unique:student_profiles,email,' . $profileId,
                 'no_hp' => 'nullable|string|max:255',
                 'photo_path' => 'nullable|image|max:2048',
                 'cv_path' => 'nullable|mimes:pdf|max:5120',
@@ -118,15 +118,11 @@ class ProfileController extends Controller
                 'skills.*' => 'string',
             ];
 
-            if (!$profile || !$profile->signature_path || $request->input('hapus_signature') == '1') {
-                $rules['signature_data'] = 'required|string';
-            } else {
-                $rules['signature_data'] = 'nullable|string';
-            }
+            $rules['signature_data'] = 'nullable|string';
         } else {
             // Student rules
             $rules = [
-                'email' => 'required|email|unique:student_profiles,email,' . $profileId,
+                'email' => 'nullable|email|unique:student_profiles,email,' . $profileId,
                 'no_hp' => 'nullable|string|max:255',
                 'photo_path' => 'nullable|image|max:2048',
                 'cv_path' => 'nullable|mimes:pdf|max:5120',
@@ -140,11 +136,7 @@ class ProfileController extends Controller
                 'skills.*' => 'string',
             ];
 
-            if (!$profile || !$profile->signature_path || $request->input('hapus_signature') == '1') {
-                $rules['signature_data'] = 'required|string';
-            } else {
-                $rules['signature_data'] = 'nullable|string';
-            }
+            $rules['signature_data'] = 'nullable|string';
         }
 
         // Apply validation

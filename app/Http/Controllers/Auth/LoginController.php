@@ -14,8 +14,7 @@ use App\Http\Controllers\Controller;
 class LoginController extends Controller
 {
     /**
-     * Tampilkan halaman login utama (untuk student, supervisor, intern_coordinator).
-     * Admin tidak dapat menggunakan halaman ini — diarahkan ke /admin/login.
+     * Tampilkan halaman login utama.
      * Jika user sudah login, langsung diarahkan ke dashboard sesuai role.
      *
      * @return View|RedirectResponse
@@ -32,9 +31,6 @@ class LoginController extends Controller
 
     /**
      * Proses form login dari halaman /login.
-     *
-     * Hanya role student, supervisor, dan intern_coordinator yang diizinkan.
-     * Admin yang mencoba login di sini akan ditolak dan diarahkan ke /admin/login.
      *
      * @param  Request  $request
      * @return RedirectResponse
@@ -58,10 +54,10 @@ class LoginController extends Controller
             ]);
         }
 
-        // Tolak admin — admin harus login melalui /admin/login
+        // Tolak admin dengan pesan umum agar role akun tidak bocor.
         if ($user->role === 'admin') {
             throw ValidationException::withMessages([
-                'username' => 'Akun admin tidak dapat login di sini. Gunakan halaman /admin/login.',
+                'username' => 'Username atau password salah.',
             ]);
         }
 

@@ -321,7 +321,16 @@ class StudentProfileResource extends Resource
                 ImportAction::make('importStudents')
                     ->label('Import CSV')
                     ->icon('heroicon-o-arrow-up-tray')
-                    ->importer(StudentProfileImporter::class),
+                    ->importer(StudentProfileImporter::class)
+                    ->registerModalActions([
+                        Action::make('downloadExample')
+                            ->label('Download example CSV file')
+                            ->link()
+                            ->url(asset('docs/CSV%20Mahasiswa%20Template.csv'), shouldOpenInNewTab: true)
+                            ->extraAttributes([
+                                'download' => 'CSV Mahasiswa Template.csv',
+                            ]),
+                    ]),
             ])
             ->actions([
 

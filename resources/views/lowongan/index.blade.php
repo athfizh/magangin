@@ -5,36 +5,73 @@
 @section('content')
 
     {{-- ── PAGE HEADER ── --}}
-    <section class="relative overflow-hidden bg-white">
-        <div class="absolute inset-0 pointer-events-none">
-            <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-50 rounded-full opacity-50 blur-3xl -translate-y-1/2 translate-x-1/4"></div>
-        </div>
-        <div class="relative max-w-7xl mx-auto px-6 pt-14">
-            <!-- breadcrumb -->
-            <ol class="flex items-center gap-1 mb-4 text-sm">
-                <li class="flex items-center">
-                    <a href="{{ route('home') }}"
-                       class="text-slate-500 hover:text-blue-700 transition-colors no-underline">
-                        <i class="ti ti-home text-base"></i>
-                    </a>
-                </li>
-                <li class="text-slate-400">
-                    <i class="ti ti-chevron-right text-sm"></i>
-                </li>
-                <li>
-                    <a href="{{ route('lowongan.index') }}"
-                       class="text-slate-500 hover:text-blue-700 transition-colors no-underline">
-                        Lowongan Magang
-                    </a>
-                </li>
-            </ol>
-            <h3 class="text-3xl md:text-4xl font-semibold text-gray-900 tracking-tight leading-tight mb-2">
-                Temukan <span class="text-blue-600">Lowongan</span> Magang
-            </h3>
-            <p class="text-gray-500 text-base 2xl:text-lgleading-relaxed ">
-                <span class="font-semibold text-blue-700">Magangin</span> menampilkan berbagai peluang yang sesuai
-                dengan keterampilan dan ambisimu. Ambil langkah pertama menuju karier impian.
-            </p>
+    <section class="bg-slate-50 pt-6">
+        <div
+            class="relative mx-auto max-w-7xl overflow-hidden px-6 py-8">
+            <div
+                class="absolute inset-0 opacity-[0.42] [background-image:linear-gradient(#dbeafe_1px,transparent_1px),linear-gradient(90deg,#dbeafe_1px,transparent_1px)] [background-size:28px_28px]">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-50 via-slate-50/95 to-slate-50/70"></div>
+
+            <div class="relative z-10 grid gap-8 lg:grid-cols-[1fr_360px] lg:items-center">
+                <div>
+                    <nav class="mb-5 flex items-center gap-2 text-sm" aria-label="Breadcrumb">
+                        <a href="{{ route('home') }}"
+                            class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 font-medium text-slate-600 ring-1 ring-slate-200 transition hover:text-blue-700 hover:ring-blue-200 no-underline">
+                            <i class="ti ti-home text-base"></i>
+                            Beranda
+                        </a>
+                        <span class="text-slate-300">
+                            <i class="ti ti-chevron-right text-sm"></i>
+                        </span>
+                        <span
+                            class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1.5 text-sm font-semibold text-blue-700 ring-1 ring-blue-100">
+                            Lowongan Magang
+                        </span>
+                    </nav>
+
+                    <p
+                        class="mb-3 inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 ring-1 ring-slate-200">
+                        Direktori Kesempatan Magang
+                    </p>
+                    <h1 class="max-w-3xl text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl lg:text-4xl">
+                        Cari lowongan magang yang relevan dengan kompetensi akademik.
+                    </h1>
+                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+                        Telusuri posisi magang dari mitra jurusan, gunakan filter lokasi dan status, lalu bandingkan
+                        peluang yang sesuai dengan minat serta kesiapan profil mahasiswa.
+                    </p>
+                </div>
+
+                <div class="relative hidden min-h-48 overflow-hidden rounded-2xl bg-blue-700 p-5 text-white lg:block">
+                    <div
+                        class="absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,0.22)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.22)_1px,transparent_1px)] [background-size:22px_22px]">
+                    </div>
+                    <div class="relative z-10 flex h-full flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
+                                <i class="ti ti-search text-2xl"></i>
+                            </div>
+                            <span class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">Filter aktif</span>
+                        </div>
+                        <div>
+                            <p class="text-lg font-semibold">Pencarian terarah</p>
+                            <p class="mt-2 text-sm leading-6 text-blue-50">Saring lowongan berdasarkan lokasi, status, dan
+                                kata kunci posisi.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="rounded-xl bg-white/12 p-3">
+                                <p class="text-xs text-blue-100">Lokasi</p>
+                                <p class="mt-1 text-sm font-semibold">Provinsi</p>
+                            </div>
+                            <div class="rounded-xl bg-white/12 p-3">
+                                <p class="text-xs text-blue-100">Status</p>
+                                <p class="mt-1 text-sm font-semibold">Buka/Tutup</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
