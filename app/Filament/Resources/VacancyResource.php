@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\VacancyResource\Pages;
 use App\Models\Vacancy;
 use Filament\Forms;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -72,27 +73,20 @@ class VacancyResource extends Resource
                     ->description('Detail nama perusahaan tempat magang dilaksanakan dan status lowongan.')
                     ->icon('heroicon-o-building-office-2')
                     ->schema([
-                        Forms\Components\Placeholder::make('coordinator_name')
+                        TextEntry::make('coordinator.dosen.full_name')
                             ->label('Pembuat (Koordinator)')
-                            ->content(fn($record) => $record && $record->coordinator ? $record->coordinator->username : 'Tidak diketahui')
                             ->columnSpanFull(),
 
-                        Forms\Components\Placeholder::make('active_period')
+                        TextEntry::make('internshipPeriod.name')
                             ->label('Periode Magang')
-                            ->content(fn($record) => $record && $record->internshipPeriod ? $record->internshipPeriod->name : (\App\Models\InternshipPeriod::where('is_active', true)->value('name') ?? 'Belum ada periode aktif'))
                             ->columnSpanFull(),
 
-                        Forms\Components\TextInput::make('company_name')
+                        TextEntry::make('mitra.name')
                             ->label('Nama Perusahaan')
                             ->columnSpan(1),
 
-                        Forms\Components\TextInput::make('location')
+                        TextEntry::make('mitra.address')
                             ->label('Lokasi')
-                            ->columnSpan(1),
-
-                        Forms\Components\Toggle::make('is_active')
-                            ->label('Status Aktif')
-                            ->inline(false)
                             ->columnSpan(1),
                     ])
                     ->columns(2)
@@ -152,14 +146,6 @@ class VacancyResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('coordinator.dosen.full_name')
-                    ->label('Koordinator')
-                    ->searchable()
-                    ->sortable()
-                    ->placeholder('-')
-                    ->formatStateUsing(fn($state, $record): string => $state ?? $record->coordinator?->username ?? '-')
-                    ->badge()
-                    ->color('info'),
 
                 Tables\Columns\TextColumn::make('mitra.name')
                     ->label('Perusahaan')

@@ -16,7 +16,7 @@ class ViewVacancy extends ViewRecord
             // Only Delete action is available
             Actions\DeleteAction::make()
                 ->modalHeading('Hapus Lowongan Magang')
-                ->modalDescription(fn($record) => "Apakah Anda yakin ingin menghapus data lowongan perusahaan {$record->company_name}? Tindakan ini tidak dapat dibatalkan.")
+                ->modalDescription(fn($record) => "Apakah Anda yakin ingin menghapus data lowongan mitra {$record->mitra->name}? Tindakan ini tidak dapat dibatalkan.")
                 ->modalSubmitActionLabel('Ya, Hapus')
                 ->modalCancelActionLabel('Batal')
                 ->successNotification(
@@ -25,8 +25,8 @@ class ViewVacancy extends ViewRecord
                         ->title('Data Lowongan Berhasil Dihapus')
                         ->body(new \Illuminate\Support\HtmlString(
                             '<div style="line-height:1.7">'
-                            . 'Perusahaan: <strong>' . e($record->company_name) . '</strong><br>'
-                            . 'Koordinator: <strong>' . e($record->coordinator?->username ?? '-') . '</strong>'
+                            . 'Mitra: <strong>' . e($record->mitra->name) . '</strong><br>'
+                            . 'Koordinator: <strong>' . e($record->coordinator?->dosen?->full_name ?? '-') . '</strong>'
                             . '</div>'
                         ))
                 ),
