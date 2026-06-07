@@ -39,7 +39,7 @@
             font-weight: 700;
             color: #1F2937;
         ">
-            {{ $username }}
+            {{ $display_name }}
         </div>
     </div>
 

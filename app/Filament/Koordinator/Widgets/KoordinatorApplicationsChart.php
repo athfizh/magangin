@@ -12,7 +12,7 @@ class KoordinatorApplicationsChart extends ChartWidget
 
     protected function getData(): array
     {
-        $userId = \Illuminate\Support\Facades\Auth::id();
+        $programStudi = \Illuminate\Support\Facades\Auth::user()?->dosen?->program_studi;
         $data = [];
         $labels = [];
 
@@ -21,9 +21,10 @@ class KoordinatorApplicationsChart extends ChartWidget
             $date = \Carbon\Carbon::today()->subDays($i);
             $labels[] = $date->format('d M');
             
-            $count = \App\Models\InternshipApplication::whereHas('vacancy', function ($query) use ($userId) {
-                $query->where('coordinator_id', $userId);
-            })->whereDate('applied_at', $date)->count();
+            $count = \App\Models\InternshipApplication::query()
+                ->forStudentProgramStudi($programStudi)
+                ->whereDate('applied_at', $date)
+                ->count();
             
             $data[] = $count;
         }

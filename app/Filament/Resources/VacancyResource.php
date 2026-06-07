@@ -152,20 +152,22 @@ class VacancyResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('coordinator.username')
+                Tables\Columns\TextColumn::make('coordinator.dosen.full_name')
                     ->label('Koordinator')
                     ->searchable()
                     ->sortable()
+                    ->placeholder('-')
+                    ->formatStateUsing(fn($state, $record): string => $state ?? $record->coordinator?->username ?? '-')
                     ->badge()
                     ->color('info'),
 
-                Tables\Columns\TextColumn::make('company_name')
+                Tables\Columns\TextColumn::make('mitra.name')
                     ->label('Perusahaan')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
 
-                Tables\Columns\TextColumn::make('location')
+                Tables\Columns\TextColumn::make('mitra.address')
                     ->label('Lokasi')
                     ->searchable()
                     ->sortable(),

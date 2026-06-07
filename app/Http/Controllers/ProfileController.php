@@ -38,7 +38,12 @@ class ProfileController extends Controller
         }
 
         if ($tab === 'status') {
-            $query = $user->internshipApplications()->with(['vacancy', 'internshipPeriod', 'lecturer']);
+            $query = $user->internshipApplications()->with([
+                'vacancy.mitra',
+                'internshipPeriod',
+                'lecturer',
+                'mentor',
+            ]);
             if ($request->filled('filter_status')) {
                 $query->where('status', $request->filter_status);
             }

@@ -29,6 +29,10 @@ class Vacancy extends Model
         return $this->belongsTo(User::class, 'coordinator_id');
     }
 
+    public function dosen() {
+        return $this->belongsTo(Dosen::class,'dosen_id');
+    }
+
     public function applications()
     {
         return $this->hasMany(InternshipApplication::class, 'vacancy_id');

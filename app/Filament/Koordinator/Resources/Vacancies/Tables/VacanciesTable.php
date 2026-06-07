@@ -16,14 +16,12 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\TagsColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Auth;
 
 class VacanciesTable
 {
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn($query) => $query->where('coordinator_id', Auth::id()))
             ->columns([
                 TextColumn::make('mitra.name')
                     ->label('Perusahaan')

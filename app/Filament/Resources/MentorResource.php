@@ -222,8 +222,7 @@ class MentorResource extends Resource
                 Tables\Columns\TextColumn::make('user.username')
                     ->label('Username')
                     ->searchable()
-                    ->copyable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->copyable(),
 
                 Tables\Columns\IconColumn::make('user.is_active')
                     ->label('Aktif')

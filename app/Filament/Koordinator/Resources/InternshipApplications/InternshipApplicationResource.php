@@ -14,8 +14,9 @@ use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
-use UnitEnum;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use UnitEnum;
 
 
 class InternshipApplicationResource extends Resource
@@ -45,9 +46,9 @@ class InternshipApplicationResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $count = static::getModel()::whereHas('vacancy', function ($q) {
-            $q->where('coordinator_id',Auth::id());
-        })->where('status', 'pending')->count();
+        $count = static::getEloquentQuery()
+            ->where('status', 'pending')
+            ->count();
 
         return $count > 0 ? (string) $count : null;
     }
@@ -70,6 +71,17 @@ class InternshipApplicationResource extends Resource
     public static function table(Table $table): Table
     {
         return InternshipApplicationsTable::configure($table);
+    }
+
+    /**
+     * Batasi seleksi magang sesuai program studi koordinator yang sedang login.
+     *
+     * @return Builder<InternshipApplication>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->forStudentProgramStudi(Auth::user()?->dosen?->program_studi);
     }
 
     public static function getRelations(): array

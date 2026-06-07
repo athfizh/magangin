@@ -14,21 +14,21 @@ class KoordinatorStatsOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $userId = Auth::id();
+        $programStudi = Auth::user()?->dosen?->program_studi;
 
-        $activeVacanciesCount = Vacancy::where('coordinator_id', $userId)
-            ->where('is_active', true)
+        $activeVacanciesCount = Vacancy::where('is_active', true)
             ->count();
 
-        $totalApplications = InternshipApplication::whereHas('vacancy', function ($query) use ($userId) {
-            $query->where('coordinator_id', $userId);
-        })->count();
+        $totalApplications = InternshipApplication::query()
+            ->forStudentProgramStudi($programStudi)
+            ->count();
 
-        $pendingApplications = InternshipApplication::whereHas('vacancy', function ($query) use ($userId) {
-            $query->where('coordinator_id', $userId);
-        })->where('status', 'pending')->count();
+        $pendingApplications = InternshipApplication::query()
+            ->forStudentProgramStudi($programStudi)
+            ->where('status', 'pending')
+            ->count();
 
-        $mitrasCount = Vacancy::where('coordinator_id', $userId)
+        $mitrasCount = Vacancy::query()
             ->distinct('mitra_id')
             ->count('mitra_id');
 

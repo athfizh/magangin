@@ -5,8 +5,7 @@ namespace App\Filament\Koordinator\Widgets;
 use Filament\Actions\BulkActionGroup;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class RecentApplicationsTable extends TableWidget
 {
@@ -19,9 +18,7 @@ class RecentApplicationsTable extends TableWidget
         return $table
             ->query(
                 \App\Models\InternshipApplication::query()
-                    ->whereHas('vacancy', function (Builder $q) {
-                        $q->where('coordinator_id', \Illuminate\Support\Facades\Auth::id());
-                    })
+                    ->forStudentProgramStudi(Auth::user()?->dosen?->program_studi)
                     ->latest('applied_at')
                     ->limit(5)
             )

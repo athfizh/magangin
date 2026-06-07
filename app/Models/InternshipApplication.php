@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 
@@ -24,6 +25,24 @@ class InternshipApplication extends Model
         'applied_at'   => 'datetime',
         'processed_at' => 'datetime',
     ];
+
+    /**
+     * Batasi aplikasi magang berdasarkan program studi mahasiswa.
+     *
+     * @param  Builder<InternshipApplication>  $query
+     * @param  string|null  $programStudi
+     * @return Builder<InternshipApplication>
+     */
+    public function scopeForStudentProgramStudi(Builder $query, ?string $programStudi): Builder
+    {
+        if (! $programStudi) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereHas('student.studentProfile', function (Builder $studentProfileQuery) use ($programStudi): void {
+            $studentProfileQuery->where('program_studi', $programStudi);
+        });
+    }
 
 
     protected static function booted(): void

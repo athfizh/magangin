@@ -6,7 +6,7 @@ use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Dashboard header widget showing the currently logged-in user's role and username.
+ * Dashboard header widget showing the currently logged-in user's role and display name.
  * Displayed at the top of the Admin dashboard.
  */
 class UserInfoWidget extends Widget
@@ -57,12 +57,19 @@ class UserInfoWidget extends Widget
                 'border_color'=> '#BFDBFE',    // blue-200
                 'text_color'  => '#2563EB',
             ],
+            'mentor' => [
+                'label' => 'Mentor Industri',
+                'badge_color' => '#7C3AED',    // violet-600
+                'bg_color'    => '#F5F3FF',    // violet-50
+                'border_color'=> '#DDD6FE',    // violet-200
+                'text_color'  => '#7C3AED',
+            ],
         ];
 
         $role = $user->role ?? 'student';
 
         return [
-            'username'     => $user->username,
+            'display_name' => $user->getFilamentName(),
             'role_config'  => $roleConfig[$role] ?? $roleConfig['student'],
         ];
     }

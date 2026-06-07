@@ -145,7 +145,11 @@ class InternshipApplicationForm
                             ->label('Dosen Pembimbing')
                             ->placeholder('Cari nama atau NIP dosen...')
                             ->searchable()->options(
-                                Dosen::query()
+                                fn($record) => Dosen::query()
+                                    ->when(
+                                        $record?->student?->studentProfile?->program_studi,
+                                        fn(Builder $query, string $programStudi) => $query->where('program_studi', $programStudi)
+                                    )
                                     ->orderBy('program_studi')
                                     ->orderBy('full_name')
                                     ->limit(50)
@@ -155,11 +159,15 @@ class InternshipApplicationForm
                                     ])
                                     ->toArray()
                             )
-                            ->getSearchResultsUsing(function (string $search): array {
+                            ->getSearchResultsUsing(function (string $search, $record): array {
                                 return Dosen::where(function (Builder $q) use ($search) {
                                     $q->where('full_name', 'like', "%{$search}%")
                                         ->orWhere('nip', 'like', "%{$search}%");
                                 })
+                                    ->when(
+                                        $record?->student?->studentProfile?->program_studi,
+                                        fn(Builder $query, string $programStudi) => $query->where('program_studi', $programStudi)
+                                    )
                                     ->orderBy('program_studi')
                                     ->orderBy('full_name')
                                     ->get()

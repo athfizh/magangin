@@ -7,20 +7,14 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Actions\DeleteAction;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Tables;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 
 class InternshipApplicationsTable
 {
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn(Builder $query) => $query->whereHas('vacancy', function (Builder $q) {
-                $q->where('coordinator_id', Auth::id());
-            }))
             ->columns([
                 Tables\Columns\TextColumn::make('student.studentProfile.full_name')
                     ->label('Mahasiswa')

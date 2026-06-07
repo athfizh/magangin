@@ -431,6 +431,11 @@
                                 @forelse($applications as $app)
                                     @php
                                         $statusInfo = $applicationStatusMap[$app->status] ?? $applicationStatusMap['pending'];
+                                        $lecturer = $app->lecturer;
+                                        $lecturerSkills = $lecturer?->skills ?? [];
+                                        if (is_string($lecturerSkills)) {
+                                            $lecturerSkills = json_decode($lecturerSkills, true) ?? [];
+                                        }
                                     @endphp
                                     <article
                                         class="rounded-2xl border border-l-4 border-slate-200 {{ $statusInfo['accent'] }} bg-slate-50 p-5 transition hover:border-blue-200 hover:bg-white hover:shadow-sm">
@@ -494,9 +499,51 @@
                                                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Periode</p>
                                                         <p class="mt-1 font-semibold text-slate-800">{{ $app->internshipPeriod->name ?? '-' }}</p>
                                                     </div>
-                                                    <div class="rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200">
+                                                    <div class="group relative rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200 transition hover:ring-blue-200 focus-within:ring-blue-200"
+                                                        tabindex="0">
                                                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Dosen Pembimbing</p>
-                                                        <p class="mt-1 font-semibold text-slate-800">{{ $app->lecturer->full_name ?? '-' }}</p>
+                                                        <p class="mt-1 font-semibold text-slate-800">{{ $lecturer->full_name ?? '-' }}</p>
+
+                                                        @if($lecturer)
+                                                            <div
+                                                                class="pointer-events-none absolute left-0 top-full z-30 mt-3 w-[min(22rem,calc(100vw-3rem))] translate-y-1 rounded-xl border border-slate-200 bg-white p-4 text-left opacity-0 shadow-xl ring-1 ring-slate-900/5 transition duration-150 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                                                                <div class="flex items-start gap-3">
+                                                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-semibold text-blue-700">
+                                                                        {{ strtoupper(substr($lecturer->full_name ?? 'D', 0, 1)) }}
+                                                                    </div>
+                                                                    <div class="min-w-0">
+                                                                        <p class="truncate text-sm font-semibold text-slate-950">{{ $lecturer->full_name }}</p>
+                                                                        <p class="mt-0.5 text-xs font-medium text-slate-500">Dosen Pembimbing</p>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="mt-4 grid gap-2 text-xs text-slate-600">
+                                                                    <div class="flex items-start justify-between gap-3">
+                                                                        <span class="font-medium text-slate-400">NIP</span>
+                                                                        <span class="text-right font-semibold text-slate-800">{{ $lecturer->nip ?? '-' }}</span>
+                                                                    </div>
+                                                                    <div class="flex items-start justify-between gap-3">
+                                                                        <span class="font-medium text-slate-400">Program Studi</span>
+                                                                        <span class="text-right font-semibold text-slate-800">{{ $programName($lecturer->program_studi ?? null) }}</span>
+                                                                    </div>
+                                                                    <div class="flex items-start justify-between gap-3">
+                                                                        <span class="font-medium text-slate-400">Telepon</span>
+                                                                        <span class="text-right font-semibold text-slate-800">{{ $lecturer->phone ?? '-' }}</span>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="mt-4 border-t border-slate-100 pt-3">
+                                                                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Keahlian</p>
+                                                                    <div class="mt-2 flex flex-wrap gap-1.5">
+                                                                        @forelse($lecturerSkills as $skill)
+                                                                            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">{{ $skill }}</span>
+                                                                        @empty
+                                                                            <span class="text-xs font-medium text-slate-500">Belum ada data keahlian.</span>
+                                                                        @endforelse
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        @endif
                                                     </div>
                                                     <div class="rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200">
                                                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Mentor</p>

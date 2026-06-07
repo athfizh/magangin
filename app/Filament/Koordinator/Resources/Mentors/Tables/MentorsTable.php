@@ -17,11 +17,19 @@ class MentorsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn($query) => $query->with(['user', 'mitra']))
             ->columns([
                 TextColumn::make('full_name')
+                    ->label('Nama Lengkap')
                     ->sortable()
                     ->searchable(),
+                TextColumn::make('user.username')
+                    ->label('Username')
+                    ->sortable()
+                    ->searchable()
+                    ->copyable(),
                 TextColumn::make('mitra.name')
+                    ->label('Mitra / Perusahaan')
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('deleted_at')

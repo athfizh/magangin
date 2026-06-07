@@ -43,13 +43,26 @@ class User extends Authenticatable implements FilamentUser, HasName
     }
 
     /**
-     * override getFilamentName() to return the username
-     * 
+     * Tampilkan nama profil terkait sebagai nama user di panel Filament.
+     *
      * @return string
      */
     public function getFilamentName(): string
     {
-        return $this->username;
+        return $this->profileDisplayName() ?? $this->username;
+    }
+
+    /**
+     * Ambil nama tampilan dari tabel profil sesuai role user.
+     */
+    protected function profileDisplayName(): ?string
+    {
+        return match ($this->role) {
+            'student' => $this->studentProfile?->full_name,
+            'supervisor', 'intern_coordinator' => $this->dosen?->full_name,
+            'mentor' => $this->mentor?->full_name,
+            default => null,
+        };
     }
 
     /**

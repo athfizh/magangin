@@ -171,7 +171,7 @@
                     </p>
 
                     <!-- CTAs -->
-                    <div class="animate-fade-up delay-400 flex flex-wrap items-center gap-3">
+                    <div class="animate-fade-up delay-400 flex flex-wrap items-center justify-center md:justify-start gap-3">
                         <a href="#lowongan"
                             onclick="document.getElementById('lowongan').scrollIntoView({behavior:'smooth'}); return false;"
                             class="btn-primary bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-medium text-sm 2xl:text-base px-6 py-3 rounded-xl transition-all duration-200 flex items-center gap-2 shadow-md shadow-blue-200 no-underline cursor-pointer">
@@ -198,12 +198,12 @@
                             <span class="text-2xl font-extrabold text-gray-900 mb-2">240+</span>
                             <span class="text-xs text-gray-500 font-normal">Lowongan Tersedia</span>
                         </div>
-                        <div class="w-px bg-gray-200"></div>
+                        <div class="md:w-px bg-gray-200"></div>
                         <div class="flex flex-col">
                             <span class="text-2xl font-extrabold text-gray-900 mb-2">1,200+</span>
                             <span class="text-xs text-gray-500 font-normal">Mahasiswa Terdaftar</span>
                         </div>
-                        <div class="w-px bg-gray-200"></div>
+                        <div class="md:w-px bg-gray-200"></div>
                         <div class="flex flex-col">
                             <span class="text-2xl font-extrabold text-gray-900 mb-2">98%</span>
                             <span class="text-xs text-gray-500 font-normal">Kepuasan Pengguna</span>
