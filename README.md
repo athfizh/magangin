@@ -293,4 +293,48 @@ Buat set folder khusus view sesuai resource controller:
 > Gunakan perpaduan Git Branch (`feature/auth`, `feature/warning-letter`, dll). Saat kodingan sudah jalan di PC anda, pastikan push lalu komunikasikan di dalam kelompok untuk di-merge.
 > Jika kamu merubah struktur Migration `database/migrations/`, **Wajib lapor di grup tim** bahwa mereka harus `$ php artisan migrate:fresh --seed` kembali.
 
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Teknologi |
+|---|---|
+| **Framework** | Laravel 11 |
+| **Admin Panel** | Filament v3 (multi-panel: Admin, Karyawan/HR) |
+| **Language** | PHP 8.2+ |
+| **Database** | MySQL |
+| **Frontend** | Blade, Tailwind CSS, Alpine.js |
+| **Asset Tooling** | Vite, NPM |
+| **Auth** | Laravel Breeze / Filament Auth |
+| **Version Control** | Git & GitHub |
+
+## 📚 Referensi
+
+| Referensi | Tautan |
+|---|:---:|
+| Laravel Documentation | [Akses Docs](https://laravel.com/docs) |
+| Filament Documentation | [Akses Docs](https://filamentphp.com/docs) |
+| Tailwind CSS | [Akses Docs](https://tailwindcss.com/docs) |
+| Alpine.js | [Akses Docs](https://alpinejs.dev/) |
+| PHP Documentation | [Akses Docs](https://www.php.net/docs.php) |
+| MySQL Documentation | [Akses Docs](https://dev.mysql.com/doc/) |
+
+---
+
+## 👨‍💻 Author
+
+**Athaulla Hafizh** — D-IV Teknik Informatika, Politeknik Negeri Malang
+
+[![Email](https://img.shields.io/badge/Email-D14836?style=flat-square&logo=gmail&logoColor=white)](mailto:athaullahafizh@gmail.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/athaullahafizh/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-111111?style=flat-square&logo=googlechrome&logoColor=white)](https://athfizh.github.io/portofolio-athaulla-hafizh/)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/athfizh)
+
+---
+
+<div align="center">
+
+<sub>🎓 MAGANGIN — internship platform for JTI Polinema students and partner companies</sub>
+
+</div>
 
